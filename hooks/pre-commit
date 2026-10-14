@@ -1,0 +1,14 @@
+#!/bin/sh
+# Block commits that contain secret files or token-like strings.
+# Install: copy this file to .git/hooks/pre-commit
+PATTERN='EAA[A-Za-z0-9]{20,}|access_token=[A-Za-z0-9]{20,}|META_SYSTEM_USER_TOKEN=.+|NAVER_SA_SECRET_KEY=.+|NAVER_SA_ACCESS_LICENSE=.+|SMTP_PASS=.+|NOTIFY_WEBHOOK_SECRET=.+|CRON_SECRET=.+|SUPABASE_SERVICE_ROLE_KEY=.+|sb_secret_[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}'
+FILES=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$FILES" ] && exit 0
+for f in $FILES; do
+  [ "$f" = "hooks/pre-commit" ] && continue
+  case "$f" in *.env|.env*|*secrets*) echo "[blocked] secret file: $f"; exit 1;; esac
+  if git show ":$f" | grep -Eq "$PATTERN"; then
+    echo "[blocked] $f looks like it contains a key/token. Commit stopped."; exit 1
+  fi
+done
+exit 0

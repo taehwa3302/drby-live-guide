@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>로그인 · 닥터바이 라이브 가이드</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="main">
+    <h1>닥터바이 라이브 가이드</h1>
+    <p class="sub">승인된 분만 볼 수 있어요. 처음이면 열람 신청을 해주세요.</p>
+
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="on">로그인</button>
+      <button type="button" id="tabJoin">열람 신청</button>
+    </div>
+
+    <form id="fLogin">
+      <label for="lEmail">이메일</label>
+      <input id="lEmail" type="email" required autocomplete="username" placeholder="name@company.com">
+      <label for="lPw">비밀번호 (숫자 6자리)</label>
+      <input id="lPw" type="password" required inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="current-password" placeholder="••••••">
+      <button class="btn" type="submit">로그인</button>
+      <button class="btn gray" type="button" id="toSetup">처음이거나 비밀번호를 잊었어요</button>
+      <p class="sub" style="margin:10px 0 0;font-size:12px">한 번 로그인하면 같은 기기에서는 계속 유지돼요.</p>
+    </form>
+
+    <form id="fSetup" class="hide">
+      <p class="sub" style="margin:0 0 4px">승인된 이메일로 인증번호 6자리를 보내드려요. 인증번호를 넣고 새 비밀번호를 만들면 바로 들어와져요.</p>
+      <label for="sEmail">이메일</label>
+      <input id="sEmail" type="email" required autocomplete="username" placeholder="name@company.com">
+      <button class="btn" type="button" id="sSend">인증번호 받기</button>
+      <div id="sStep2" class="hide">
+        <label for="sCode">메일로 받은 인증번호</label>
+        <input id="sCode" inputmode="numeric" pattern="\d{6,10}" maxlength="10" autocomplete="one-time-code" placeholder="6자리 숫자">
+        <label for="sPw">새 비밀번호 (숫자 6자리)</label>
+        <input id="sPw" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" placeholder="••••••">
+        <label for="sPw2">새 비밀번호 확인</label>
+        <input id="sPw2" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" placeholder="••••••">
+        <button class="btn" type="button" id="sSave">비밀번호 저장하고 들어가기</button>
+      </div>
+      <button class="btn gray" type="button" id="toLogin">로그인으로 돌아가기</button>
+    </form>
+
+    <form id="fJoin" class="hide">
+      <label for="jName">이름</label>
+      <input id="jName" required maxlength="50" autocomplete="name">
+      <label for="jEmail">이메일</label>
+      <input id="jEmail" type="email" required autocomplete="email" placeholder="name@company.com">
+      <label for="jTeam">팀</label>
+      <input id="jTeam" required maxlength="50" placeholder="예: 마케팅팀">
+      <input id="jWeb" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="agree"><input id="jAgree" type="checkbox" required><label for="jAgree" style="margin:0">이름, 이메일, 팀은 열람 승인 확인과 안내 메일 발송에만 사용하는 데 동의해요.</label></div>
+      <button class="btn" type="submit">열람 신청하기</button>
+    </form>
+
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card hide" id="done">
+    <h1>신청이 접수됐어요</h1>
+    <p class="msg" id="doneMsg"></p>
+    <p class="sub" style="margin-top:12px">승인되면 신청한 이메일로 안내 메일을 보내드려요. 그 뒤에 로그인하면 바로 볼 수 있어요.</p>
+    <a class="btn gray" href="/login">처음 화면으로</a>
+  </div>
+</div>
+<script type="module">
+import { sb } from '/js/common.js';
+
+const $ = (id) => document.getElementById(id);
+const msg = (t, kind = '') => { $('msg').textContent = t; $('msg').className = 'msg ' + kind; };
+
+const PIN = /^\d{6}$/;
+const isRate = (e) => e && (e.status === 429 || /rate limit|security purposes|too many/i.test(String(e.message || '')));
+
+// view: 'login' | 'setup' | 'join'
+function setView(view) {
+  $('tabLogin').classList.toggle('on', view !== 'join');
+  $('tabJoin').classList.toggle('on', view === 'join');
+  $('fLogin').classList.toggle('hide', view !== 'login');
+  $('fSetup').classList.toggle('hide', view !== 'setup');
+  $('fJoin').classList.toggle('hide', view !== 'join');
+  msg('');
+}
+const setTab = (join) => setView(join ? 'join' : 'login');
+$('tabLogin').onclick = () => setView('login');
+$('tabJoin').onclick = () => setView('join');
+$('toSetup').onclick = () => { $('sEmail').value = $('lEmail').value; setView('setup'); };
+$('toLogin').onclick = () => { $('lEmail').value = $('sEmail').value || $('lEmail').value; setView('login'); };
+
+let s;
+try {
+  s = await sb();
+  const params = new URLSearchParams(location.search);
+  if (params.get('email')) { $('lEmail').value = params.get('email'); $('sEmail').value = params.get('email'); }
+  if (params.get('setup')) setView('setup');
+  if (params.get('logout')) {
+    await s.auth.signOut();
+    history.replaceState(null, '', '/login');
+    msg('로그아웃됐어요.', 'ok');
+  } else if (params.get('expired')) {
+    try { await s.auth.signOut({ scope: 'local' }); } catch (e) {}
+    history.replaceState(null, '', '/login');
+    msg('로그인이 만료됐어요. 다시 로그인해 주세요.', 'err');
+  } else {
+    const { data: { session } } = await s.auth.getSession();
+    if (session) {
+      // 브라우저 기록만 믿지 않고 서버에 확인(만료된 기록이면 첫 화면과 서로 넘기며 깜빡임)
+      const u = await s.auth.getUser().catch(() => ({ error: true }));
+      if (u && !u.error && u.data && u.data.user) location.replace('/');
+      else { try { await s.auth.signOut({ scope: 'local' }); } catch (e) {} msg('로그인이 만료됐어요. 다시 로그인해 주세요.', 'err'); }
+    }
+  }
+} catch (e) {
+  msg('접속 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', 'err');
+}
+
+const NOT_APPROVED = '아직 승인되지 않았거나 신청하지 않은 이메일이에요. 처음이면 "열람 신청" 탭에서 신청해 주세요.';
+
+// 로그인: 이메일 + 숫자 6자리 비밀번호
+$('fLogin').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $('fLogin').querySelector('button[type=submit]');
+  const email = $('lEmail').value.trim().toLowerCase();
+  const pw = $('lPw').value.trim();
+  if (!PIN.test(pw)) { msg('비밀번호는 숫자 6자리예요.', 'err'); return; }
+  btn.disabled = true; msg('확인하는 중이에요...');
+  try {
+    const ok = await s.rpc('dashboard_login_allowed', { p_email: email });
+    if (ok.error) throw ok.error;
+    if (ok.data !== true) { msg(NOT_APPROVED, 'err'); return; }
+    const { error } = await s.auth.signInWithPassword({ email, password: pw });
+    if (error) {
+      if (isRate(error)) msg('시도가 너무 많았어요. 잠시 뒤에 다시 시도해 주세요.', 'err');
+      else msg('이메일 또는 비밀번호가 맞지 않아요. 처음이거나 비밀번호를 잊었다면 아래 버튼으로 새로 만들어 주세요.', 'err');
+      return;
+    }
+    location.replace('/');
+  } catch (err) {
+    msg('잠시 후 다시 시도해 주세요.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// 비밀번호 만들기/재설정 1단계: 승인된 이메일에만 인증번호 발송
+let setupEmail = '';
+async function sendCode() {
+  const btn = $('sSend');
+  const email = $('sEmail').value.trim().toLowerCase();
+  if (!$('sEmail').checkValidity()) { msg('이메일을 확인해 주세요.', 'err'); return; }
+  btn.disabled = true; msg('확인하는 중이에요...');
+  try {
+    const ok = await s.rpc('dashboard_login_allowed', { p_email: email });
+    if (ok.error) throw ok.error;
+    if (ok.data !== true) { msg(NOT_APPROVED, 'err'); return; }
+    const { error } = await s.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) {
+      if (isRate(error)) msg('인증번호를 너무 자주 요청했어요. 1분쯤 뒤에 다시 시도해 주세요.', 'err');
+      else msg('인증번호 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.', 'err');
+      return;
+    }
+    setupEmail = email;
+    $('sStep2').classList.remove('hide');
+    btn.textContent = '인증번호 다시 받기';
+    btn.classList.add('gray');
+    msg(email + ' 로 인증번호 6자리를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요. (1시간 동안 유효)', 'ok');
+    $('sCode').focus();
+  } catch (err) {
+    msg('잠시 후 다시 시도해 주세요.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// 2단계: 인증번호 확인 -> 새 비밀번호 저장 -> 라이브 가이드로
+async function savePassword() {
+  const btn = $('sSave');
+  const code = $('sCode').value.trim();
+  const pw = $('sPw').value.trim();
+  if (!setupEmail) { msg('먼저 "인증번호 받기"를 눌러 주세요.', 'err'); return; }
+  if (!/^\d{6,10}$/.test(code)) { msg('메일로 받은 인증번호를 넣어 주세요.', 'err'); return; }
+  if (!PIN.test(pw)) { msg('새 비밀번호는 숫자 6자리로 만들어 주세요.', 'err'); return; }
+  if (pw !== $('sPw2').value.trim()) { msg('새 비밀번호 두 칸이 서로 달라요.', 'err'); return; }
+  btn.disabled = true; msg('저장하는 중이에요...');
+  try {
+    const v = await s.auth.verifyOtp({ email: setupEmail, token: code, type: 'email' });
+    if (v.error) {
+      if (isRate(v.error)) msg('시도가 너무 많았어요. 잠시 뒤에 다시 시도해 주세요.', 'err');
+      else msg('인증번호가 맞지 않거나 시간이 지났어요. 가장 최근에 받은 인증번호를 넣거나, 다시 받아 주세요.', 'err');
+      return;
+    }
+    const u = await s.auth.updateUser({ password: pw });
+    if (u.error) {
+      msg('비밀번호를 저장하지 못했어요. 다른 숫자 6자리로 다시 시도해 주세요.', 'err');
+      return;
+    }
+    location.replace('/');
+  } catch (err) {
+    msg('잠시 후 다시 시도해 주세요.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('sSend').onclick = sendCode;
+$('sSave').onclick = savePassword;
+$('fSetup').onsubmit = (e) => { e.preventDefault(); $('sStep2').classList.contains('hide') ? sendCode() : savePassword(); };
+
+// 열람 신청: 인증 메일 없이 바로 접수
+$('fJoin').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $('fJoin').querySelector('button');
+  const email = $('jEmail').value.trim().toLowerCase();
+  const doneView = () => {
+    $('main').classList.add('hide');
+    $('done').classList.remove('hide');
+    $('doneMsg').textContent = email + ' 로 열람 신청을 받았어요. 관리자가 확인하고 있어요.';
+  };
+  if ($('jWeb').value) { doneView(); return; } // 자동 입력 봇
+  btn.disabled = true; msg('신청하는 중이에요...');
+  try {
+    const r = await s.rpc('request_dashboard_access', { p_name: $('jName').value.trim(), p_email: email, p_team: $('jTeam').value.trim() });
+    if (r.error) {
+      const m = String(r.error.message || '');
+      if (/too_many/.test(m)) msg('지금 신청이 많아요. 잠시 후 다시 시도해 주세요.', 'err');
+      else if (/invalid/.test(m)) msg('이름과 이메일을 다시 확인해 주세요.', 'err');
+      else msg('신청하지 못했어요. 잠시 후 다시 시도해 주세요.', 'err');
+      return;
+    }
+    if (r.data === 'approved') {
+      setTab(false);
+      $('lEmail').value = email;
+      msg('이미 승인된 이메일이에요. 비밀번호로 로그인하거나, 처음이면 "처음이거나 비밀번호를 잊었어요"를 눌러 주세요.', 'ok');
+      return;
+    }
+    doneView();
+  } catch (err) {
+    msg('신청하지 못했어요. 잠시 후 다시 시도해 주세요.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

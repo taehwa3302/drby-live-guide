@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>닥터바이 라이브 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/css/live-guide.css">
+<style>
+body{margin:0;background:#F6F4F1;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.gate{max-width:440px;margin:14vh auto;padding:28px;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);text-align:center;color:#1E2229}
+.gate h1{font-size:20px;margin:0 0 10px}.gate p{color:#5D6470;font-size:15px;line-height:1.6;margin:0 0 16px}
+.gate a{display:inline-block;padding:10px 16px;border-radius:10px;background:#1E2229;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.userbar{position:fixed;right:12px;bottom:12px;z-index:99999;background:rgba(31,41,51,.88);color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px}
+.userbar a{color:#9cc3ff}
+</style>
+</head>
+<body>
+<div id="lg-app" class="lg"><div class="gate"><h1>닥터바이 라이브 가이드</h1><p id="gmsg">접속 권한을 확인하고 있어요...</p></div></div>
+<script type="module">
+import { sb, esc } from '/js/common.js';
+
+const app = document.getElementById('lg-app');
+const gate = (t, html = '') => { app.innerHTML = `<div class="gate"><h1>닥터바이 라이브 가이드</h1><p>${esc(t)}</p>${html}</div>`; };
+const LOGOUT = '<a href="/login?logout=1">다른 이메일로 로그인</a>';
+// 로그인 화면과 서로 넘기며 깜빡이는 것 방지: 10초 안에 3번 넘게 오가면 멈춘다
+function toLogin(q = '') {
+  let n = []; try { n = JSON.parse(sessionStorage.getItem('lg-hop') || '[]').filter((t) => Date.now() - t < 10000); } catch (e) {}
+  n.push(Date.now()); try { sessionStorage.setItem('lg-hop', JSON.stringify(n)); } catch (e) {}
+  if (n.length > 3) { gate('로그인 확인이 반복돼서 멈췄어요. 아래 버튼으로 다시 로그인해 주세요.', '<a href="/login?expired=1">다시 로그인</a>'); return; }
+  location.replace('/login' + q);
+}
+
+try {
+  const s = await sb();
+  let { data: { session } } = await s.auth.getSession();
+  if (session) {
+    const u = await s.auth.getUser().catch(() => ({ error: true }));
+    if (!u || u.error || !u.data || !u.data.user) {
+      const rf = await s.auth.refreshSession().catch(() => ({ data: {} }));
+      session = rf && rf.data && rf.data.session;
+    }
+  }
+  if (!session) {
+    toLogin();
+  } else {
+    const email = (session.user.email || '').toLowerCase();
+    const { data: rows, error } = await s.from('dashboard_members').select('status').eq('email', email);
+    const status = error ? 'error' : ((rows && rows[0] && rows[0].status) || 'none');
+    if (status === 'approved') {
+      try { sessionStorage.removeItem('lg-hop'); } catch (e) {}
+      let isAdmin = false;
+      try { const a = await s.rpc('is_dashboard_admin'); isAdmin = a.data === true; } catch (e) {}
+      const bar = document.createElement('div');
+      bar.className = 'userbar';
+      bar.innerHTML = esc(email) + ' · <a href="/login?logout=1">로그아웃</a>';
+      document.body.appendChild(bar);
+      const m = await import('/js/live-guide.js');
+      await m.initLiveGuide({ s, email, isAdmin });
+    } else if (status === 'pending' || status === 'none') {
+      gate(email + ' 의 열람 신청을 검토하고 있어요. 관리자가 승인하면 메일로 알려드릴게요.', LOGOUT);
+    } else if (status === 'rejected' || status === 'revoked') {
+      gate(email + ' 계정은 열람 권한이 없어요. 필요하면 관리자에게 문의해 주세요.', LOGOUT);
+    } else {
+      gate('권한 정보를 확인하지 못했어요. 잠시 후 새로고침해 주세요.', LOGOUT);
+    }
+  }
+} catch (e) {
+  gate('접속 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+}
+</script>
+</body>
+</html>
