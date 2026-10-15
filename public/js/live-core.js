@@ -9,8 +9,8 @@
   const MKR = /\[(3\.0 확인|10\/29 확인|확인 필요|[^\]\n]{1,12} 확인)\]/;
   const MKG = /\[(3\.0 확인|10\/29 확인|확인 필요|[^\]\n]{1,12} 확인)\]\s*/g;
   const hasMk = (s) => MKR.test(String(s || ''));
-  // **글자** = 업체에 강조할 부분 (형광펜 표시, 업체 전달용 파일에도 그대로 보임)
-  const emph = (h) => String(h).replace(/\*\*(.+?)\*\*/g, '<mark class="em">$1</mark>');
+  // ==글자== 형광펜, **글자** 굵게 (업체 전달용 파일에도 그대로 보임)
+  const emph = (h) => String(h).replace(/==(.+?)==/g, '<mark class="em">$1</mark>').replace(/\*\*(.+?)\*\*/g, '<strong class="bd">$1</strong>');
   const withChk = (s) => emph(esc(s).replace(MKG, (m, g) => `<span class="chk">${g}</span>`));
   // 라이브 혜택가 자동 계산 (9/21 엑셀 수식과 같음): (상시가 - 차감액) x (1 - 구간 할인율), 10원 단위 올림
   const DEFAULT_RULE = { minus: 2000, tiers: [{ min: 100000, pct: 15 }, { min: 50000, pct: 10 }], round: 10 };
@@ -67,7 +67,6 @@
 ${lives.length ? `<div class="lg-wrap"><div class="lg-lives" data-r="lives"></div></div>` : ''}
 ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
   <button class="lg-btn blue" data-r="mode">✏️ 편집하기</button>
-  <button class="lg-btn line emb" data-r="emph" title="글 상자에서 강조할 글자를 드래그한 뒤 누르세요">🖍 선택한 글자 강조</button>
   ${opts.onSave ? '<button class="lg-btn line" data-r="save">💾 저장</button>' : ''}
   ${opts.onExport ? '<button class="lg-btn" data-r="export">업체 전달용 파일 받기</button>' : ''}
   ${opts.onDelete ? '<button class="lg-btn danger" data-act="delLive">🗑 이 회차 삭제</button>' : ''}
@@ -78,6 +77,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
 <main class="lg-main"><div class="lg-wrap" data-r="panels"></div></main>
 <footer class="lg-foot" data-r="foot"></footer>
 <div class="lg-zoom" data-r="zoom"><img alt=""></div>
+<div class="lg-fmt" data-r="fmt"><button data-fmt="**" title="굵게"><b>B</b> 굵게</button><button data-fmt="==" title="형광펜"><span class="hl">🖍 형광펜</span></button><button data-fmt="clear" title="서식 지우기">✕ 지우기</button></div>
 <div class="lg-modal" data-r="modal"><div class="lg-mbox"><div class="lg-micon">🗑</div><div class="lg-mtitle">정말로 이 회차를 삭제하시겠습니까?</div><div class="lg-mdesc" data-r="mdesc"></div><div class="lg-mbtns"><button class="lg-btn line" data-r="mno">아니요</button><button class="lg-btn red" data-r="myes">삭제</button></div></div></div>`;
     const R = (k) => root.querySelector(`[data-r="${k}"]`);
     if (opts.readonly) root.classList.add('hide-chk');
@@ -145,7 +145,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
         } else if (L === '소구점') {
           const gs = splitAppeal(s.lines);
           const wt = (g) => 2 + g.lines.reduce((a, l) => a + Math.max(1, Math.ceil(String(l).length / 38)), 0);
-          const card = (g) => `<div class="card">${g.title ? `<h4>${esc(g.title)}</h4>` : ''}${linesHTML(g.lines)}</div>`;
+          const card = (g) => `<div class="card">${g.title ? `<h4>${emph(esc(g.title))}</h4>` : ''}${linesHTML(g.lines)}</div>`;
           const cols = [[], []], sum = [0, 0];
           gs.forEach((g) => { const i = sum[0] <= sum[1] ? 0 : 1; cols[i].push(g); sum[i] += wt(g); });
           const one = gs.length < 2 || Math.abs(sum[0] - sum[1]) > 0.35 * Math.max(sum[0], sum[1]);
@@ -189,7 +189,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     const fTa = (p, label, val, kind = 'text', hint = '') => { const v = kind === 'lines' ? (val || []).join('\n') : kind === 'kw' ? (val || []).map((x) => x[0] + ' | ' + (x[1] ?? '')).join('\n') : (val || ''); const rows = Math.min(24, Math.max(2, String(v).split('\n').length + 1)); return `<label class="fld"><span>${label}</span><textarea rows="${rows}" data-p="${p}" data-t="${kind}">${esc(v)}</textarea></label>${hint ? `<div class="edhint">${hint}</div>` : ''}`; };
     const ctl = (p) => `<button class="lg-btn sm line" data-act="up" data-p="${p}" title="위로">↑</button><button class="lg-btn sm line" data-act="down" data-p="${p}" title="아래로">↓</button><button class="lg-btn sm danger" data-act="del" data-p="${p}">삭제</button>`;
     const imgList = (p, arr, single = false) => `<div class="thumbs" data-dropp="${p}" data-single="${single ? 1 : 0}">${(single ? (arr ? [arr] : []) : (arr || [])).map((s, i) => `<div class="th"><img src="${esc(IMG(s))}" alt=""><div class="x">${single ? '' : `<button data-act="up" data-p="${p}.${i}" title="앞으로">←</button><button data-act="down" data-p="${p}.${i}" title="뒤로">→</button>`}<button data-act="${single ? 'clear' : 'del'}" data-p="${single ? p : p + '.' + i}" title="삭제">✕</button></div></div>`).join('')}<label class="up">＋ 이미지<br>${single ? '교체' : '추가'}<input type="file" accept="image/*" ${single ? '' : 'multiple'} data-up="${p}" data-single="${single ? 1 : 0}"></label></div>`;
-    const HELP = `<div class="help"><b>편집 방법</b> · 글 상자 한 줄 = 화면 한 줄. 줄 맨 앞 기호로 모양이 정해져요: <code>&lt;제목&gt;</code> 소제목 · <code>•</code> 굵은 항목 · <code>-</code> 점 항목 · <code>·</code> 들여쓴 항목 · <code>:</code> 설명 · <code>/==</code> 강조 상자 · <code>※</code> 작은 메모 · <code>[확인 필요]</code> 주황 표시(업체 파일에선 숨김) · <code>**글자**</code> 형광펜 강조(업체에도 보임). 강조할 글자를 드래그하고 위쪽 <b>🖍 선택한 글자 강조</b>를 눌러도 돼요.<br>이미지는 ＋ 칸을 누르거나 끌어다 놓으면 돼요. 다 고친 뒤 <b>💾 저장</b>을 눌러야 팀원 화면에도 반영돼요.</div>`;
+    const HELP = `<div class="help"><b>편집 방법</b> · 글 상자 한 줄 = 화면 한 줄. 줄 맨 앞 기호로 모양이 정해져요: <code>&lt;제목&gt;</code> 소제목 · <code>•</code> 굵은 항목 · <code>-</code> 점 항목 · <code>·</code> 들여쓴 항목 · <code>:</code> 설명 · <code>/==</code> 강조 상자 · <code>※</code> 작은 메모 · <code>[확인 필요]</code> 주황 표시(업체 파일에선 숨김) · <b>굵게·형광펜:</b> 글 상자에서 글자를 드래그하면 바로 옆에 <b>B 굵게 / 🖍 형광펜 / ✕ 지우기</b> 버튼이 떠요 (업체 파일에도 보여요).<br>이미지는 ＋ 칸을 누르거나 끌어다 놓으면 돼요. 다 고친 뒤 <b>💾 저장</b>을 눌러야 팀원 화면에도 반영돼요.</div>`;
     function bannerEditor(p, b, i, withGroup = false) {
       return `<div class="ecard"><h3>배너 ${i + 1}<span class="sp"></span>${ctl(p + '.' + i)}</h3>
         <div class="row c3">${fIn(p + '.' + i + '.type', '종류 (상단배너·GIF·영상 등)', b.type)}${withGroup ? fIn(p + '.' + i + '.group', '구분', b.group) : ''}${fIn(p + '.' + i + '.note', '메모 (이미지 없을 때 표시)', b.note)}</div>
@@ -273,7 +273,6 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       else { const i = D.products.indexOf(p); html = EDIT ? productEditor(p, i) : productView(p, i); }
       R('panels').innerHTML = `<div class="panel on" style="${p ? `--accent:${p.color};--c:${p.color}` : ''}">${html}</div>`;
       fitCols(); spy(); updateAuto();
-      if (R('emph')) R('emph').style.display = EDIT ? '' : 'none';
     }
     function go(k) { CUR = k; render(); window.scrollTo({ top: 0 }); root.querySelector(`.tab[data-k="${k}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 
@@ -299,20 +298,43 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
         el.classList.toggle('manual', !isAuto(x));
       });
     }
-    let lastField = null;
-    function emphasize() {
-      const el = lastField;
-      if (!EDIT || !el || !root.contains(el)) { status('강조할 글 상자에서 글자를 드래그한 뒤 눌러 주세요'); return; }
-      const s = el.selectionStart, e = el.selectionEnd; const v = el.value;
-      if (s == null || s === e) { status('강조할 글자를 먼저 드래그해서 선택해 주세요'); el.focus(); return; }
+    let fmtField = null;
+    const PREFIX = /^(\s*(?:[•\-·:※]\s*|\/==\s*)?)(.*?)(\s*)$/;
+    function applyFmt(kind) {
+      const el = fmtField; hideFmt();
+      if (!el || !root.contains(el)) return;
+      const s = el.selectionStart, e = el.selectionEnd, v = el.value;
+      if (s == null || s === e) return;
       const sel = v.slice(s, e);
-      let nv, ns, ne;
-      if (v.slice(s - 2, s) === '**' && v.slice(e, e + 2) === '**') { nv = v.slice(0, s - 2) + sel + v.slice(e + 2); ns = s - 2; ne = e - 2; }
-      else if (/^\*\*[\s\S]*\*\*$/.test(sel)) { const inner = sel.slice(2, -2); nv = v.slice(0, s) + inner + v.slice(e); ns = s; ne = s + inner.length; }
-      else { const lines = sel.split('\n').map((l) => (l.trim() ? l.replace(/^(\s*(?:[•\-·:]\s*|\/==\s*|<)?)(.*?)(>?\s*)$/, (m, a, b, c) => b ? `${a}**${b}**${c}` : m) : l)); const w = lines.join('\n'); nv = v.slice(0, s) + w + v.slice(e); ns = s; ne = s + w.length; }
-      el.value = nv; el.focus(); el.setSelectionRange(ns, ne);
+      let w, ns = s, ne;
+      const strip = (x) => x.replace(/\*\*|==/g, '');
+      if (kind === 'clear') {
+        let a = s, b = e;
+        while (/^(\*\*|==)$/.test(v.slice(a - 2, a)) && v.slice(a - 2, a) === v.slice(b, b + 2)) { a -= 2; b += 2; }
+        w = strip(v.slice(a, b)); ns = a; el.value = v.slice(0, a) + w + v.slice(b); ne = a + w.length;
+      } else {
+        const mk = kind;
+        if (v.slice(s - 2, s) === mk && v.slice(e, e + 2) === mk) { el.value = v.slice(0, s - 2) + sel + v.slice(e + 2); ns = s - 2; ne = e - 2; }
+        else if (sel.startsWith(mk) && sel.endsWith(mk) && sel.length > 4) { w = sel.slice(2, -2); el.value = v.slice(0, s) + w + v.slice(e); ne = s + w.length; }
+        else {
+          w = sel.split('\n').map((l) => { if (!l.trim()) return l; const m = l.match(PREFIX); const lt = l.match(/^<(.*)>(\s*)$/); if (lt) return `<${mk}${lt[1]}${mk}>${lt[2]}`; return m && m[2] ? `${m[1]}${mk}${m[2]}${mk}${m[3]}` : l; }).join('\n');
+          el.value = v.slice(0, s) + w + v.slice(e); ne = s + w.length;
+        }
+      }
+      el.focus(); el.setSelectionRange(ns, ne);
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      status('강조를 바꿨어요 · 미리보기에서 확인해 보세요');
+      status(kind === 'clear' ? '서식을 지웠어요' : (kind === '**' ? '굵게 바꿨어요' : '형광펜을 칠했어요') + ' · 미리보기에서 확인해 보세요');
+    }
+    const isTextField = (el) => el && el.dataset && el.dataset.p && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.dataset.t === 'text'));
+    function hideFmt() { R('fmt').classList.remove('on'); }
+    function maybeShowFmt(el, x, y) {
+      if (!EDIT || !isTextField(el) || el.selectionStart === el.selectionEnd) { hideFmt(); return; }
+      fmtField = el; const f = R('fmt'); f.classList.add('on');
+      const r = el.getBoundingClientRect(); const fw = f.offsetWidth || 230, fh = f.offsetHeight || 38;
+      let left = x != null ? x - fw / 2 : r.right - fw; let top = y != null ? y - fh - 12 : r.top - fh - 6;
+      if (top < 8) top = (y != null ? y : r.bottom) + 14;
+      left = Math.max(8, Math.min(left, innerWidth - fw - 8));
+      f.style.left = left + 'px'; f.style.top = top + 'px';
     }
     const TPL = {
       banner: () => ({ type: '상단배너', title: '', detail: '', note: '', images: [] }),
@@ -364,6 +386,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
 
     // ---------- events ----------
     root.addEventListener('click', (e) => {
+      const fb = e.target.closest('[data-fmt]'); if (fb) { applyFmt(fb.dataset.fmt); return; }
       const z = e.target.closest('[data-r="zoom"]'); if (z) { z.classList.remove('on'); return; }
       const sa = e.target.closest('.side a'); if (sa) { e.preventDefault(); const el = root.querySelector(sa.getAttribute('href')); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (innerWidth <= 900 ? 170 : 130), behavior: 'smooth' }); return; }
       const t = e.target.closest('[data-k],[data-go],[data-act],[data-live],.bc .imgs img');
@@ -374,7 +397,10 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       if (t.dataset.act) { e.preventDefault(); return act(t); }
       if (t.matches('.bc .imgs img') && !EDIT) { R('zoom').querySelector('img').src = t.src; R('zoom').classList.add('on'); }
     }, SIG);
-    root.addEventListener('focusin', (e) => { const el = e.target; if (el.dataset && el.dataset.p && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.dataset.t === 'text'))) lastField = el; }, SIG);
+    root.addEventListener('mouseup', (e) => { if (e.target.closest('[data-r="fmt"]')) return; const el = e.target; setTimeout(() => maybeShowFmt(el, e.clientX, e.clientY), 0); }, SIG);
+    root.addEventListener('keyup', (e) => { const el = e.target; if (isTextField(el)) { if (e.shiftKey || e.key === 'Shift' || (e.ctrlKey && e.key === 'a')) maybeShowFmt(el); else hideFmt(); } }, SIG);
+    root.addEventListener('mousedown', (e) => { if (e.target.closest('[data-r="fmt"]')) e.preventDefault(); else hideFmt(); }, SIG);
+    addEventListener('scroll', hideFmt, { passive: true, signal: AC.signal });
     root.addEventListener('input', (e) => { const el = e.target; if (el.dataset.p && el.dataset.t) { setVal(el); updateAuto(); if (el.tagName === 'TEXTAREA') el.rows = Math.min(24, Math.max(2, el.value.split('\n').length + 1)); } }, SIG);
     root.addEventListener('change', (e) => { const el = e.target; if (el.dataset.up) upload(el.dataset.up, el.files, el.dataset.single === '1'); else if (el.tagName === 'SELECT' && el.dataset.p) setVal(el); else if (el.dataset.r === 'chk') root.classList.toggle('hide-chk', !el.checked);
       else if (el.dataset.r === 'pick' && el.value) {
@@ -397,9 +423,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     R('modal').onclick = (e) => { if (e.target === R('modal')) closeModal(); };
     R('myes').onclick = () => { closeModal(); opts.onDelete && opts.onDelete(opts.currentId); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); }, SIG);
-    if (R('emph')) R('emph').onmousedown = (e) => e.preventDefault();
-    if (R('emph')) R('emph').onclick = emphasize;
-    if (R('mode')) R('mode').onclick = () => { EDIT = !EDIT; render(); window.scrollTo({ top: 0 }); };
+    if (R('mode')) R('mode').onclick = () => { hideFmt(); EDIT = !EDIT; render(); window.scrollTo({ top: 0 }); };
     if (R('save')) R('save').onclick = async () => { status('저장 중...'); try { await opts.onSave(D); setDirty(false); status('저장했어요 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); } catch (e) { status('⚠ 저장 실패: ' + (e && e.message ? e.message : e)); } };
     if (R('export')) R('export').onclick = async () => {
       const n = JSON.stringify(D).match(MKG) || [];
