@@ -50,6 +50,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
   <button class="lg-btn blue" data-r="mode">✏️ 편집하기</button>
   ${opts.onSave ? '<button class="lg-btn line" data-r="save">💾 저장</button>' : ''}
   ${opts.onExport ? '<button class="lg-btn" data-r="export">업체 전달용 파일 받기</button>' : ''}
+  ${opts.onDelete ? '<button class="lg-btn danger" data-act="delLive">🗑 이 회차 삭제</button>' : ''}
   <span class="lg-st" data-r="status"></span></div>
   <div class="lg-legend">주황 표시 = 내부 확인 필요 항목. 업체 전달용 파일에서는 표시와 편집 기능이 빠집니다.</div></div>`}
 </header>
@@ -194,11 +195,12 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function overviewEditor() {
       let h = HELP + `<div class="ecard"><h3>라이브 기본 정보</h3><div class="row c3">${fIn('title', '페이지 제목', D.title)}${fIn('date', '라이브 날짜', D.date)}${fIn('time', '시간', D.time)}</div>
         <div class="row c2">${fIn('live_url', '라이브 페이지 링크', D.live_url)}${fIn('updated', '업데이트 날짜', D.updated)}</div>${fTa('period', '혜택 유지 기간', D.period)}</div>`;
-      h += `<div class="ecard"><h3>라이브 제품 순서<span class="sp"></span><button class="lg-btn sm blue" data-act="push" data-p="products" data-tpl="product">＋ 제품 추가</button></h3>${D.products.map((p, i) => `<div class="prow"><b>${i + 1}</b>${p.photo ? `<img src="${esc(IMG(p.photo))}" alt="">` : ''}<span>${esc(p.name)}</span>${ctl('products.' + i)}</div>`).join('')}<div class="edhint" style="margin-top:8px">가격·내용은 각 제품 탭에서 고쳐요.</div></div>`;
+      const cat = opts.catalog || [];
+      const pick = cat.length ? `<select class="pick" data-r="pick"><option value="">＋ 제품 선택해서 추가</option>${['강아지', '고양이'].map((sp) => `<optgroup label="${sp}">${cat.filter((c) => c.species === sp).map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}${c.sub ? ' · ' + esc(c.sub) : ''}${D.products.some((p) => p.name === c.name) ? ' (이미 있음)' : ''}</option>`).join('')}</optgroup>`).join('')}</select>` : '';
+      h += `<div class="ecard"><h3>라이브 제품 순서<span class="sp"></span>${pick}<button class="lg-btn sm ghost" data-act="push" data-p="products" data-tpl="product">＋ 직접 입력</button></h3>${cat.length ? '<div class="edhint">목록에서 고르면 제품명·사진·정가·상시가·상품 링크가 자동으로 채워지고, 지난 회차에 같은 제품이 있으면 가장 최근 가이드 내용(소구점·원료·리뷰·배너)도 같이 불러와요. 라이브 혜택가만 직접 넣어 주세요.</div>' : ''}${D.products.map((p, i) => `<div class="prow"><b>${i + 1}</b>${p.photo ? `<img src="${esc(IMG(p.photo))}" alt="">` : ''}<span>${esc(p.name)}</span>${ctl('products.' + i)}</div>`).join('')}<div class="edhint" style="margin-top:8px">가격·내용은 각 제품 탭에서 고쳐요.</div></div>`;
       h += `<div class="ecard"><h3>구매 혜택 · 시청자 이벤트<span class="sp"></span><button class="lg-btn sm line" data-act="push" data-p="events" data-tpl="event">＋ 추가</button></h3>${D.events.map((e, i) => `<div class="row ev4"><label class="fld"><span>구분</span><select data-p="events.${i}.kind" data-t="text"><option ${e.kind === '구매 혜택' ? 'selected' : ''}>구매 혜택</option><option ${e.kind !== '구매 혜택' ? 'selected' : ''}>시청자 이벤트</option></select></label>${fTa(`events.${i}.text`, '내용', e.text)}${fIn(`events.${i}.link`, '링크 (선택)', e.link)}<div style="padding-top:22px">${ctl('events.' + i)}</div></div>`).join('')}</div>`;
       h += `<div class="ecard"><h3>공통 멘트<span class="sp"></span><button class="lg-btn sm line" data-act="push" data-p="top_rows" data-tpl="toprow">＋ 추가</button></h3>${D.top_rows.map((r, i) => `<div class="row ev3">${fIn(`top_rows.${i}.label`, '제목', r.label)}${fTa(`top_rows.${i}.text`, '내용', r.text)}<div style="padding-top:22px">${ctl('top_rows.' + i)}</div></div>`).join('')}</div>`;
       h += `<div class="row c2"><div class="ecard">${fTa('notice', '진행 톤 · 공지', D.notice, 'lines')}</div><div class="ecard">${fTa('brand', '브랜드 소개', D.brand, 'lines')}</div></div>`;
-      if (opts.canDelete && opts.onDelete) h += `<div class="ecard"><h3>이 회차 삭제 <span class="muted" style="font-weight:500">관리자만 보여요</span><span class="sp"></span><button class="lg-btn sm danger" data-act="delLive">회차 삭제</button></h3></div>`;
       return h;
     }
     function bannerPanelEditor() {
@@ -228,9 +230,9 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       if (R('mode')) R('mode').textContent = EDIT ? '👀 미리보기' : '✏️ 편집하기';
       if (R('lives')) {
         const recent = lives.slice(0, 6); const inRecent = recent.some((l) => l.id === opts.currentId);
-        const years = {}; lives.forEach((l) => { const y = '20' + String(l.label).slice(0, 2); (years[y] = years[y] || []).push(l); });
+        const years = new Map(); [...lives].sort((a, b) => String(b.id).localeCompare(String(a.id))).forEach((l) => { const y = String(l.id).slice(0, 4); if (!years.has(y)) years.set(y, []); years.get(y).push(l); });
         R('lives').innerHTML = `<span class="lbl">회차</span>` + recent.map((l) => `<button class="lv ${l.id === opts.currentId ? 'on' : ''}" data-live="${esc(l.id)}">${esc(l.label)}</button>`).join('') +
-          (lives.length > 6 ? `<select class="lv sel ${inRecent ? '' : 'on'}" data-r="livesel"><option value="">${inRecent ? `이전 회차 (${lives.length - 6}) ▾` : esc((lives.find((l) => l.id === opts.currentId) || {}).label || '')}</option>${Object.entries(years).map(([y, arr]) => `<optgroup label="${y}년">${arr.map((l) => `<option value="${esc(l.id)}" ${l.id === opts.currentId ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</optgroup>`).join('')}</select>` : '') +
+          (lives.length > 6 ? `<select class="lv sel ${inRecent ? '' : 'on'}" data-r="livesel"><option value="">${inRecent ? `이전 회차 (${lives.length - 6}) ▾` : esc((lives.find((l) => l.id === opts.currentId) || {}).label || '')}</option>${[...years.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([y, arr]) => `<optgroup label="${y}년">${arr.map((l) => `<option value="${esc(l.id)}" ${l.id === opts.currentId ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</optgroup>`).join('')}</select>` : '') +
           (opts.onNew ? '<button class="lv add" data-act="newLive">＋ 새 회차</button>' : '');
       }
       const tabs = [{ key: 'overview', name: '라이브 개요' }, ...D.products.map((p) => ({ key: p.key, name: p.name, photo: p.photo, color: p.color })), { key: 'banner', name: '배너 · POP' }];
@@ -268,7 +270,12 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function act(btn) {
       const a = btn.dataset.act, path = btn.dataset.p;
       if (a === 'newLive') return opts.onNew && opts.onNew();
-      if (a === 'delLive') { if (confirm('이 회차를 통째로 삭제할까요? 되돌릴 수 없어요.')) opts.onDelete(opts.currentId); return; }
+      if (a === 'delLive') {
+        const lb = (lives.find((l) => l.id === opts.currentId) || {}).label || opts.currentId;
+        const typed = prompt(`[${lb}] 회차를 통째로 삭제해요.\n삭제한 내용은 기록으로 남아서 나중에 되살릴 수 있어요.\n\n삭제하려면 아래 칸에 "삭제"라고 적어 주세요.`, '');
+        if (typed && typed.trim() === '삭제') opts.onDelete(opts.currentId);
+        return;
+      }
       if (a === 'push') { const [o, k] = resolve(path); const item = TPL[btn.dataset.tpl](btn.dataset.label); o[k].push(item); if (btn.dataset.tpl === 'product') CUR = item.key; }
       else if (a === 'clear') { const [o, k] = resolve(path); o[k] = ''; }
       else {
@@ -313,6 +320,15 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     }, SIG);
     root.addEventListener('input', (e) => { const el = e.target; if (el.dataset.p && el.dataset.t) { setVal(el); if (el.tagName === 'TEXTAREA') el.rows = Math.min(24, Math.max(2, el.value.split('\n').length + 1)); } }, SIG);
     root.addEventListener('change', (e) => { const el = e.target; if (el.dataset.up) upload(el.dataset.up, el.files, el.dataset.single === '1'); else if (el.tagName === 'SELECT' && el.dataset.p) setVal(el); else if (el.dataset.r === 'chk') root.classList.toggle('hide-chk', !el.checked);
+      else if (el.dataset.r === 'pick' && el.value) {
+        const slug = el.value; el.disabled = true; status('제품 불러오는 중...');
+        Promise.resolve(opts.pickProduct(slug, D)).then((np) => {
+          if (!np) { status('제품을 불러오지 못했어요'); el.disabled = false; return; }
+          np.key = 'p' + Date.now().toString(36);
+          D.products.push(np); setDirty(true); CUR = 'overview'; render();
+          status(`${np.name} 추가했어요${np._from ? ` (${np._from} 회차 가이드 내용 불러옴)` : ''} · 저장을 눌러야 반영돼요`); delete np._from;
+        }).catch((e) => { status('⚠ 제품을 불러오지 못했어요: ' + (e && e.message ? e.message : e)); el.disabled = false; });
+      }
       else if (el.dataset.r === 'livesel' && el.value && el.value !== opts.currentId) { if (DIRTY && !confirm('저장 안 된 수정이 있어요. 저장하지 않고 다른 회차로 갈까요?')) { el.value = ''; return; } opts.onSwitch && opts.onSwitch(el.value); } }, SIG);
     root.addEventListener('dragover', (e) => { const z = e.target.closest('[data-dropp]'); if (z && EDIT) { e.preventDefault(); z.classList.add('drop'); } }, SIG);
     root.addEventListener('dragleave', (e) => { const z = e.target.closest('[data-dropp]'); if (z) z.classList.remove('drop'); }, SIG);

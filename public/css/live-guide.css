@@ -147,6 +147,7 @@
 .lg .ecard{background:#fff;border:1px solid #D6E2FB;border-radius:14px;padding:16px 18px;margin-bottom:12px}
 .lg .ecard h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lg .ecard h3 .sp{flex:1}
+.lg select.pick{font:inherit;font-size:13px;font-weight:700;padding:6px 10px;border:1px solid var(--edit);border-radius:8px;background:#F5F8FF;color:var(--edit);max-width:320px;cursor:pointer}
 .lg .ecard.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lg .secname{font:inherit;font-weight:800;border:1px solid #CBD5E6;border-radius:8px;padding:4px 8px;width:220px}
 .lg .prow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--line)}

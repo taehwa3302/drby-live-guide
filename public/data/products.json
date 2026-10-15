@@ -1,0 +1,1143 @@
+{
+"updated": "2026-10-14",
+"items": [
+{
+"slug": "dog-breath",
+"name": "브레스",
+"sub": "기관지 영양제",
+"species": "강아지",
+"color": "#4C9BD6",
+"photo": "lg:lives/_products/p5794674760.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 31800,
+"regular": 31800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/5794674760"
+},
+{
+"opt": "3개 세트",
+"list": 150000,
+"regular": 89400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6740049689"
+}
+]
+},
+{
+"slug": "dog-immuguard",
+"name": "이뮤가드",
+"sub": "면역·상기도 영양제",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p12011371105.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 70000,
+"regular": 53400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12011371105"
+},
+{
+"opt": "2개 세트",
+"list": 140000,
+"regular": 102000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12011375593"
+}
+]
+},
+{
+"slug": "dog-heartup",
+"name": "하트업",
+"sub": "심장 영양제",
+"species": "강아지",
+"color": "#3E6FB0",
+"photo": "lg:lives/_products/p5003778369.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 24900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/5003778369"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 68700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739858037"
+}
+]
+},
+{
+"slug": "dog-omega3",
+"name": "오메가3",
+"sub": "오메가3 영양제",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p8809725734.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 39500,
+"regular": 39500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8809725734"
+},
+{
+"opt": "3개 세트",
+"list": 180000,
+"regular": 109500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8809745314"
+}
+]
+},
+{
+"slug": "dog-joint",
+"name": "조인트",
+"sub": "관절 영양제",
+"species": "강아지",
+"color": "#5B3F8F",
+"photo": "lg:lives/_products/p4199340636.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 29900,
+"regular": 29900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4199340636"
+},
+{
+"opt": "3개 세트",
+"list": 150000,
+"regular": 83700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739845774"
+}
+]
+},
+{
+"slug": "dog-hip-joint-swift",
+"name": "힙앤조인트 스위프트",
+"sub": "고관절·관절 영양제",
+"species": "강아지",
+"color": "#8A5A9E",
+"photo": "lg:lives/_products/p11864364961.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 70000,
+"regular": 53400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11864364961"
+},
+{
+"opt": "2개 세트",
+"list": 140000,
+"regular": 102000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11864370505"
+}
+]
+},
+{
+"slug": "dog-colostrum-protein",
+"name": "초유단백질",
+"sub": "단백질·근력 영양제",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p5559298368.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/5559298368"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6740035118"
+}
+]
+},
+{
+"slug": "dog-reverse-aging",
+"name": "리버스에이징",
+"sub": "항산화 영양제",
+"species": "강아지",
+"color": "#2E8DA3",
+"photo": "lg:lives/_products/p12900924319.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 70000,
+"regular": 53400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12900924319"
+},
+{
+"opt": "2개 세트",
+"list": 140000,
+"regular": 102000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12900986119"
+}
+]
+},
+{
+"slug": "dog-vitazinc",
+"name": "비타징크",
+"sub": "종합 영양제",
+"species": "강아지",
+"color": "#2E8DA3",
+"photo": "lg:lives/_products/p13582198068.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 39500,
+"regular": 39500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13582198068"
+},
+{
+"opt": "3개 세트",
+"list": 180000,
+"regular": 109500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13582211436"
+}
+]
+},
+{
+"slug": "dog-neuroactive",
+"name": "뉴로액티브",
+"sub": "뇌·인지 영양제",
+"species": "강아지",
+"color": "#B5523B",
+"photo": "lg:lives/_products/p13643882059.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 42000,
+"regular": 42000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13643882059"
+},
+{
+"opt": "3개 세트",
+"list": 180000,
+"regular": 108000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13643885646"
+}
+]
+},
+{
+"slug": "dog-eyes",
+"name": "아이즈",
+"sub": "눈물 영양제",
+"species": "강아지",
+"color": "#4E93B3",
+"photo": "lg:lives/_products/p4748546741.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 29900,
+"regular": 29900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4748546741"
+},
+{
+"opt": "3개 세트",
+"list": 150000,
+"regular": 83700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739871329"
+}
+]
+},
+{
+"slug": "dog-eyes-care-plus",
+"name": "아이즈 케어 플러스",
+"sub": "노견 눈 영양제",
+"species": "강아지",
+"color": "#C97F86",
+"photo": "lg:lives/_products/p13734807987.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 39500,
+"regular": 39500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13734807987"
+},
+{
+"opt": "3개 세트",
+"list": 180000,
+"regular": 109500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13734819890"
+}
+]
+},
+{
+"slug": "dog-liver",
+"name": "리버",
+"sub": "간 영양제",
+"species": "강아지",
+"color": "#C1872E",
+"photo": "lg:lives/_products/p6930296013.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 24900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6930296013"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 68700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6930312865"
+}
+]
+},
+{
+"slug": "dog-renal",
+"name": "레날",
+"sub": "신장 영양제",
+"species": "강아지",
+"color": "#4F8A3C",
+"photo": "lg:lives/_products/p5311980304.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/5311980304"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739988034"
+}
+]
+},
+{
+"slug": "dog-skin-coat",
+"name": "스킨앤코트",
+"sub": "피부 영양제",
+"species": "강아지",
+"color": "#D9A400",
+"photo": "lg:lives/_products/p6102894234.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6102894234"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739918509"
+}
+]
+},
+{
+"slug": "dog-skin-probiotics",
+"name": "스킨 프로바이오틱스",
+"sub": "피부 유산균",
+"species": "강아지",
+"color": "#C0613A",
+"photo": "lg:lives/_products/p11306046031.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11306046031"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11306064470"
+}
+]
+},
+{
+"slug": "dog-probiotics",
+"name": "프로바이오틱스",
+"sub": "장 유산균",
+"species": "강아지",
+"color": "#2E8DA3",
+"photo": "lg:lives/_products/p4915755875.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4915755875"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739886399"
+}
+]
+},
+{
+"slug": "dog-biome",
+"name": "닥터바이옴",
+"sub": "장 환경 유산균",
+"species": "강아지",
+"color": "#2F7D6B",
+"photo": "lg:lives/_products/p13485575928.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 31800,
+"regular": 31800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13485575928"
+},
+{
+"opt": "3개 세트",
+"list": 150000,
+"regular": 89400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13485598030"
+}
+]
+},
+{
+"slug": "dog-calming-probiotics",
+"name": "카밍 프로바이오틱스",
+"sub": "스트레스 케어 유산균",
+"species": "강아지",
+"color": "#A64B6B",
+"photo": "lg:lives/_products/p10634697559.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/10634697559"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/10634934306"
+}
+]
+},
+{
+"slug": "dog-enzyme",
+"name": "엔자임",
+"sub": "소화 효소",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p4915771854.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 31800,
+"regular": 31800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4915771854"
+},
+{
+"opt": "3개 세트",
+"list": 150000,
+"regular": 89400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739934138"
+}
+]
+},
+{
+"slug": "dog-pilltreat",
+"name": "필트릿",
+"sub": "투약 보조 트릿",
+"species": "강아지",
+"color": "#8A5A9E",
+"photo": "lg:lives/_products/p13623418295.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 16000,
+"regular": 10000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13623418295"
+}
+]
+},
+{
+"slug": "dog-dentalclean",
+"name": "덴탈클린",
+"sub": "먹는 치약",
+"species": "강아지",
+"color": "#7A6A3A",
+"photo": "lg:lives/_products/p6276518236.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 14900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6276518236"
+},
+{
+"opt": "3개 세트",
+"list": 38700,
+"regular": 38700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739884131"
+}
+]
+},
+{
+"slug": "dog-dental-powder",
+"name": "덴탈",
+"sub": "구강 영양제",
+"species": "강아지",
+"color": "#3E6FB0",
+"photo": "lg:lives/_products/p6059921577.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6059921577"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739984321"
+}
+]
+},
+{
+"slug": "dog-dental-chikaball",
+"name": "덴탈치카볼",
+"sub": "구강 간식",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p8350457258.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 19900,
+"regular": 19900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8350457258"
+},
+{
+"opt": "3개 세트",
+"list": 90000,
+"regular": 53700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8350458648"
+}
+]
+},
+{
+"slug": "dog-chew-probiotic",
+"name": "유산균츄",
+"sub": "덴탈껌",
+"species": "강아지",
+"color": "#7A6A3A",
+"photo": "lg:lives/_products/p4568334423.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 12900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4568334423"
+},
+{
+"opt": "3개 세트",
+"list": 32700,
+"regular": 32700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6740152142"
+}
+]
+},
+{
+"slug": "dog-chew-brain",
+"name": "브레인츄",
+"sub": "덴탈껌",
+"species": "강아지",
+"color": "#7A6A3A",
+"photo": "lg:lives/_products/p4720681588.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 12900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4720681588"
+},
+{
+"opt": "3개 세트",
+"list": 32700,
+"regular": 32700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6740122891"
+}
+]
+},
+{
+"slug": "dog-chew-chitodental",
+"name": "키토덴탈츄",
+"sub": "양치껌",
+"species": "강아지",
+"color": "#4F8A3C",
+"photo": "lg:lives/_products/p8172441195.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 15900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8172441195"
+},
+{
+"opt": "3개 세트",
+"list": 41700,
+"regular": 41700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8172704353"
+}
+]
+},
+{
+"slug": "dog-chew-polydental",
+"name": "폴리덴탈츄",
+"sub": "양치껌",
+"species": "강아지",
+"color": "#C1872E",
+"photo": "lg:lives/_products/p11466369648.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 15900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11466369648"
+},
+{
+"opt": "3개 세트",
+"list": 41700,
+"regular": 41700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/9176915606"
+}
+]
+},
+{
+"slug": "dog-chew-beyond",
+"name": "비욘드츄",
+"sub": "식물성 덴탈껌",
+"species": "강아지",
+"color": "#C1872E",
+"photo": "lg:lives/_products/p7668696467.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 15900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/7668696467"
+},
+{
+"opt": "3개 세트",
+"list": 41700,
+"regular": 41700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/7668739146"
+}
+]
+},
+{
+"slug": "dog-liquidmeal",
+"name": "리퀴드밀",
+"sub": "퓨레 습식사료",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p11745355484.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 15900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11745355484"
+},
+{
+"opt": "3개 세트",
+"list": 41700,
+"regular": 41700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/11745361089"
+}
+]
+},
+{
+"slug": "dog-abalone-porridge",
+"name": "보양죽 4종",
+"sub": "보양식",
+"species": "강아지",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p5395192947.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 14900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/5395192947"
+}
+]
+},
+{
+"slug": "dog-mediterranean-ovenbake",
+"name": "지중해 오븐베이크",
+"sub": "노령견 사료",
+"species": "강아지",
+"color": "#C0613A",
+"photo": "lg:lives/_products/p13649010341.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 2000,
+"regular": 2000,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13649010341"
+},
+{
+"opt": "3개 세트",
+"list": 117000,
+"regular": 83100,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13649006978"
+}
+]
+},
+{
+"slug": "cat-breath",
+"name": "캣브레스",
+"sub": "고양이 기관지 영양제",
+"species": "고양이",
+"color": "#C1872E",
+"photo": "lg:lives/_products/p6752463277.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6752463277"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6752494957"
+}
+]
+},
+{
+"slug": "cat-oral",
+"name": "오랄",
+"sub": "고양이 구강 영양제",
+"species": "고양이",
+"color": "#3E6FB0",
+"photo": "lg:lives/_products/p5494968529.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/5494968529"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6739956079"
+}
+]
+},
+{
+"slug": "cat-oral-ampoule",
+"name": "캣 구강 앰플",
+"sub": "고양이 바르는 치약",
+"species": "고양이",
+"color": "#2E8DA3",
+"photo": "lg:lives/_products/p8240976450.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 14900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8240976450"
+},
+{
+"opt": "3개 세트",
+"list": 38700,
+"regular": 38700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/8240986583"
+}
+]
+},
+{
+"slug": "cat-chikaball",
+"name": "캣치카볼",
+"sub": "고양이 구강 간식",
+"species": "고양이",
+"color": "#7A6A3A",
+"photo": "lg:lives/_products/p9384297276.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 20000,
+"regular": 14900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/9384297276"
+},
+{
+"opt": "3개 세트",
+"list": 38700,
+"regular": 38700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/9384311173"
+}
+]
+},
+{
+"slug": "cat-chikaball-mega",
+"name": "캣치카볼 메가",
+"sub": "고양이 구강 간식",
+"species": "고양이",
+"color": "#2E8DA3",
+"photo": "lg:lives/_products/p13781682073.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 30000,
+"regular": 19900,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13781682073"
+},
+{
+"opt": "3개 세트",
+"list": 90000,
+"regular": 53700,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13781685111"
+}
+]
+},
+{
+"slug": "cat-liver",
+"name": "캣 리버",
+"sub": "고양이 간 영양제",
+"species": "고양이",
+"color": "#C1872E",
+"photo": "lg:lives/_products/p6752315991.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6752315991"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6752373624"
+}
+]
+},
+{
+"slug": "cat-urinary",
+"name": "요로케어",
+"sub": "고양이 요로 영양제",
+"species": "고양이",
+"color": "#3E6FB0",
+"photo": "lg:lives/_products/p4808410936.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4808410936"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/7793358068"
+}
+]
+},
+{
+"slug": "cat-colostrum-protein",
+"name": "캣초유프로틴",
+"sub": "고양이 단백질 영양제",
+"species": "고양이",
+"color": "#8A5A9E",
+"photo": "lg:lives/_products/p4928000259.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4928000259"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/7793384963"
+}
+]
+},
+{
+"slug": "cat-hairball",
+"name": "헤어볼케어",
+"sub": "고양이 헤어볼 영양제",
+"species": "고양이",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p4808421563.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/4808421563"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/7793393661"
+}
+]
+},
+{
+"slug": "cat-silkderma",
+"name": "캣실크더마",
+"sub": "고양이 피부 영양제",
+"species": "고양이",
+"color": "#2E8DA3",
+"photo": "lg:lives/_products/p12144145551.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12144145551"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12144165724"
+}
+]
+},
+{
+"slug": "cat-enzyme-swift",
+"name": "캣엔자임 스위프트",
+"sub": "고양이 소화 효소",
+"species": "고양이",
+"color": "#7A6A3A",
+"photo": "lg:lives/_products/p12610726913.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 39500,
+"regular": 39500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12610726913"
+},
+{
+"opt": "3개 세트",
+"list": 180000,
+"regular": 109500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12610741878"
+}
+]
+},
+{
+"slug": "cat-calming",
+"name": "캣카밍",
+"sub": "고양이 스트레스 케어",
+"species": "고양이",
+"color": "#7A6A3A",
+"photo": "lg:lives/_products/p12792680487.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12792680487"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/12792707150"
+}
+]
+},
+{
+"slug": "cat-omega3",
+"name": "액티브 오메가 리솔브",
+"sub": "고양이 오메가3",
+"species": "고양이",
+"color": "#8A5A9E",
+"photo": "lg:lives/_products/p13035897384.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 39500,
+"regular": 39500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13035897384"
+},
+{
+"opt": "3개 세트",
+"list": 180000,
+"regular": 109500,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13035903499"
+}
+]
+},
+{
+"slug": "cat-probiotics",
+"name": "캣 프로바이오틱스",
+"sub": "고양이 유산균",
+"species": "고양이",
+"color": "#A64B6B",
+"photo": "lg:lives/_products/p6970395981.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6970395981"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/6970401148"
+}
+]
+},
+{
+"slug": "cat-biome",
+"name": "캣바이옴",
+"sub": "고양이 장 환경 유산균",
+"species": "고양이",
+"color": "#3C7F5E",
+"photo": "lg:lives/_products/p13036553893.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 31800,
+"regular": 31800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13036553893"
+},
+{
+"opt": "3개 세트",
+"list": 150000,
+"regular": 89400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13036569422"
+}
+]
+},
+{
+"slug": "cat-balancefit",
+"name": "캣밸런스핏",
+"sub": "고양이 체중 관리",
+"species": "고양이",
+"color": "#B5523B",
+"photo": "lg:lives/_products/p13685476740.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13685476740"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13685479396"
+}
+]
+}
+]
+}

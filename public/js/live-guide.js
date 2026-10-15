@@ -24,6 +24,22 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   const nav = document.querySelector('body > nav');
   if (nav) app.style.setProperty('--navh', nav.offsetHeight + 'px');
   const urls = new Map(); // storage path -> url
+  let catalog = [];
+  try { const cr = await fetch('/data/products.json', { cache: 'no-store' }); if (cr.ok) catalog = (await cr.json()).items || []; } catch (e) {}
+  let allData = null; // 지난 회차 내용 (제품 선택 때 한 번만 불러옴)
+  async function pickProduct(slug, D) {
+    const c = catalog.find((x) => x.slug === slug); if (!c) return null;
+    if (!allData) { const { data, error } = await s.from('live_guides').select('id,label,data').order('id', { ascending: false }); if (error) throw error; allData = data || []; }
+    const norm = (n) => String(n || '').replace(/\s/g, '');
+    let past = null, from = '';
+    for (const g of allData) { if (g.id === current.id) continue; const hit = ((g.data && g.data.products) || []).find((pp) => norm(pp.name) === norm(c.name)); if (hit) { past = JSON.parse(JSON.stringify(hit)); from = g.label; break; } }
+    const np = past ? Object.assign(past, { name: c.name, color: past.color || c.color }) : { name: c.name, tag: '', summary: '', sections: [{ label: '방송 핵심 포인트', lines: [''] }, { label: '소구점', lines: ['<위협소구>', ''] }, { label: '원료정보', lines: [''] }, { label: '제품정보', lines: [''] }, { label: '실제 리뷰글', lines: [''] }], banners: [] };
+    np.sub = np.sub || c.sub; np.photo = c.photo; np.color = np.color || c.color;
+    np.prices = c.prices.map((x) => ({ ...x }));
+    if (from) np._from = from;
+    await sign(collectPaths(np));
+    return np;
+  }
   let current = null; let view = null; let lives = [];
   const msg = (t) => { app.innerHTML = `<div style="padding:60px 20px;text-align:center;color:#5D6470">${t}</div>`; };
 
@@ -43,11 +59,12 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   const img = (src) => (src && src.startsWith('lg:') ? (urls.get(src.slice(3)) || '') : src);
 
   async function open(id) {
+    allData = null;
     msg('라이브 가이드를 불러오는 중...');
     const { data, error } = await s.from('live_guides').select('id,label,data,updated_at,updated_by').eq('id', id).maybeSingle();
     if (error || !data) { msg('이 회차를 불러오지 못했어요. 새로고침해 주세요.'); return; }
     current = data;
-    await sign(collectPaths(data.data));
+    await sign(new Set([...collectPaths(data.data), ...collectPaths(catalog)]));
     const u = new URL(location.href); u.searchParams.delete('tab'); u.searchParams.set('live', id); u.hash = ''; history.replaceState(null, '', u);
     view = window.LiveCore.mount(app, {
       data: data.data, readonly: false,
@@ -78,8 +95,12 @@ export async function initLiveGuide({ s, email, isAdmin }) {
         await listLives();
       },
       onExport: (d) => exportVendor(d, id),
-      canDelete: isAdmin,
-      onDelete: async (did) => { const { error: de } = await s.from('live_guides').delete().eq('id', did); if (de) { alert('삭제하지 못했어요: ' + de.message); return; } await listLives(); if (lives.length) open(lives[0].id); else msg('회차가 없어요.'); },
+      catalog, pickProduct,
+      onDelete: async (did) => {
+        const { data: gone, error: de } = await s.from('live_guides').delete().eq('id', did).select('id');
+        if (de || !gone || !gone.length) { alert('삭제하지 못했어요' + (de ? ': ' + de.message : ' (권한을 확인해 주세요)')); return; }
+        await listLives(); if (lives.length) open(lives[0].id); else msg('회차가 없어요. 새로고침 후 "＋ 새 회차"로 만들어 주세요.');
+      },
     });
   }
   function makeLabel(d, fallback) {
