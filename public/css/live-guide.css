@@ -200,3 +200,13 @@
 .lg-mdesc{font-size:14px;color:#5D6470;margin:8px 0 20px;line-height:1.6}
 .lg-mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lg-mbtns .lg-btn{justify-content:center;padding:12px}
+
+/* 강조 · 자동 계산 (2026-10-14) */
+.lg mark.em{background:linear-gradient(transparent 45%,#FFE066 45%);color:inherit;font-weight:800;padding:0 2px;border-radius:2px}
+.lg .card.imp{border:2px solid #F4361D;box-shadow:0 0 0 4px rgba(244,54,29,.08)}
+.lg h2.sec .impb{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#F4361D,#E0245E);padding:3px 10px;border-radius:999px;letter-spacing:0}
+.lg .impchk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#C2410C;background:#FFF4ED;border:1px solid #FED7C3;border-radius:8px;padding:4px 10px;cursor:pointer}
+.lg .impchk input{accent-color:#F4361D;width:15px;height:15px}
+.lg .autohint{grid-column:1/-1;font-size:13px;color:#1F7A4D;background:#EEF9F2;border-radius:8px;padding:6px 10px;margin:-2px 0 12px}
+.lg .autohint.manual{color:#7A5300;background:#FFF7E0}
+.lg .lg-btn.emb{border-color:#F2C94C;background:#FFFBEA;color:#7A5300!important}

@@ -9,8 +9,24 @@
   const MKR = /\[(3\.0 확인|10\/29 확인|확인 필요|[^\]\n]{1,12} 확인)\]/;
   const MKG = /\[(3\.0 확인|10\/29 확인|확인 필요|[^\]\n]{1,12} 확인)\]\s*/g;
   const hasMk = (s) => MKR.test(String(s || ''));
-  const withChk = (s) => esc(s).replace(MKG, (m, g) => `<span class="chk">${g}</span>`);
-  const rate = (x) => (x.list && x.live) ? (x.list - x.live) / x.list * 100 : null;
+  // **글자** = 업체에 강조할 부분 (형광펜 표시, 업체 전달용 파일에도 그대로 보임)
+  const emph = (h) => String(h).replace(/\*\*(.+?)\*\*/g, '<mark class="em">$1</mark>');
+  const withChk = (s) => emph(esc(s).replace(MKG, (m, g) => `<span class="chk">${g}</span>`));
+  // 라이브 혜택가 자동 계산 (9/21 엑셀 수식과 같음): (상시가 - 차감액) x (1 - 구간 할인율), 10원 단위 올림
+  const DEFAULT_RULE = { minus: 2000, tiers: [{ min: 100000, pct: 15 }, { min: 50000, pct: 10 }], round: 10 };
+  let RULE = DEFAULT_RULE;
+  const num = (v) => (v === '' || v == null || isNaN(v)) ? null : Number(v);
+  const calcLive = (regular) => {
+    const g = num(regular); if (g == null) return null;
+    const r = RULE || DEFAULT_RULE; const tiers = [...(r.tiers || [])].filter((x) => num(x.min) != null && num(x.pct) != null).sort((a, b) => b.min - a.min);
+    const tier = tiers.find((x) => g >= x.min);
+    const v = (g - (num(r.minus) || 0)) * (1 - (tier ? tier.pct : 0) / 100);
+    const step = num(r.round) || 1;
+    return Math.ceil(Math.round(v * 1000) / 1000 / step) * step;
+  };
+  const isAuto = (x) => num(x.live) == null;
+  const liveOf = (x) => isAuto(x) ? calcLive(x.regular) : num(x.live);
+  const rate = (x) => { const lv = liveOf(x); const base = num(x.list) || num(x.regular); return (base && lv != null) ? (base - lv) / base * 100 : null; };
   const LAYOUT = ['방송 핵심 포인트', '소구점', '원료정보', '제품정보', '실제 리뷰글', '건강정보', '키워드', '추가 소구점'];
   const SEC_OPTS = LAYOUT;
   const SL_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="79" height="28" viewBox="0 0 79 28"><title id="wa_logo_title">쇼핑라이브</title><defs><linearGradient id="lgsl_grad" x1="49.999%" x2="49.999%" y1="4.561%" y2="105.472%"><stop offset="0%" stop-color="#F4361D"></stop><stop offset="100%" stop-color="#F61C00"></stop></linearGradient></defs><g fill="none" fill-rule="evenodd"><path fill="url(#lgsl_grad)" d="M77.605.806l-38.07 2.316a1.007 1.007 0 00-.946 1.006v17.376c0 .533.414.974.946 1.007l4.651.282v4.784c0 .166.188.261.322.163l6.153-4.554 26.944 1.64a1.009 1.009 0 001.07-1.006V1.813a1.01 1.01 0 00-1.07-1.007"></path><path fill="#1E1E1E" d="M13.196 13.841h-2.524a.216.216 0 00-.216.216v3.623H7.885v-3.623a.215.215 0 00-.216-.216H5.145a.216.216 0 00-.216.216v3.623H.354a.215.215 0 00-.215.215v2.122c0 .12.096.216.215.216h17.633a.216.216 0 00.215-.216v-2.122a.215.215 0 00-.215-.215h-4.575v-3.623a.216.216 0 00-.216-.216"></path><path fill="#1E1E1E" d="M2.985 14.204L9.17 9.418l6.186 4.786a.215.215 0 00.303-.041l1.403-1.873a.219.219 0 00-.041-.3L11.34 7.6a1.635 1.635 0 01-.632-1.29V4.222a.215.215 0 00-.215-.215H7.847a.214.214 0 00-.215.215V6.31c0 .505-.234.98-.633 1.29L1.32 11.99a.216.216 0 00-.041.3l1.401 1.873c.072.095.21.115.304.04M31.886 3.414v10.028c0 .12.097.216.217.216h2.544c.12 0 .215-.097.215-.216V3.414a.215.215 0 00-.215-.216h-2.544a.217.217 0 00-.217.216m-8.902 7.28h2.78V6.103h-2.78v4.59zm6.983 0H28.49V6.102h1.478c.12 0 .215-.096.215-.215V3.85a.215.215 0 00-.215-.216H18.706a.216.216 0 00-.215.216v2.037c0 .119.097.215.215.215h1.543v4.592h-1.543a.215.215 0 00-.215.215v2.037c0 .119.097.215.215.215h11.261c.12 0 .215-.096.215-.215v-2.037a.215.215 0 00-.215-.215zm1.237 8.586c0 1.336-1.14 2.424-2.54 2.424-1.401 0-2.54-1.088-2.54-2.424 0-1.336 1.139-2.423 2.54-2.423 1.4 0 2.54 1.087 2.54 2.423m-2.54-5.116c-2.97 0-5.386 2.295-5.386 5.116 0 2.821 2.416 5.116 5.386 5.116 2.969 0 5.385-2.295 5.385-5.116 0-2.821-2.416-5.116-5.385-5.116"></path><path fill="#FFF" d="M46.525 7.175h-2.339v11.012h6.52v-2.319h-4.181zm6.159 11.012h2.339V7.175h-2.339zm21.067-8.693V7.175h-6.882v11.012h6.882v-2.319h-4.544v-2.104h3.8v-2.319h-3.8V9.494zM63.035 7.175l-1.954 8.223-1.953-8.223h-2.467l3.01 11.012h2.821l3.009-11.012z"></path></g></svg>`;
@@ -23,6 +39,7 @@
       p.prices.forEach((x) => { if (!x.opt) x.opt = /3개/.test(x.name || '') ? '3개 세트' : '1개'; });
       p.color = p.color || '#6B7280';
     });
+    D.price_rule = D.price_rule || JSON.parse(JSON.stringify(DEFAULT_RULE));
     D.pop = D.pop || { title: '', images: [] }; D.pop.images = D.pop.images || [];
     D.common_banners = D.common_banners || []; D.events = D.events || []; D.top_rows = D.top_rows || [];
     D.notice = D.notice || []; D.brand = D.brand || [];
@@ -33,6 +50,7 @@
     if (root.__lgAbort) root.__lgAbort.abort();
     const AC = new AbortController(); root.__lgAbort = AC; const SIG = { signal: AC.signal };
     const D = normalize(opts.data);
+    RULE = D.price_rule;
     const IMG = (s) => (s ? (opts.img ? opts.img(s) : s) : '');
     let EDIT = false, CUR = 'overview', DIRTY = false;
     const $ = (sel) => root.querySelector(sel);
@@ -49,6 +67,7 @@
 ${lives.length ? `<div class="lg-wrap"><div class="lg-lives" data-r="lives"></div></div>` : ''}
 ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
   <button class="lg-btn blue" data-r="mode">✏️ 편집하기</button>
+  <button class="lg-btn line emb" data-r="emph" title="글 상자에서 강조할 글자를 드래그한 뒤 누르세요">🖍 선택한 글자 강조</button>
   ${opts.onSave ? '<button class="lg-btn line" data-r="save">💾 저장</button>' : ''}
   ${opts.onExport ? '<button class="lg-btn" data-r="export">업체 전달용 파일 받기</button>' : ''}
   ${opts.onDelete ? '<button class="lg-btn danger" data-act="delLive">🗑 이 회차 삭제</button>' : ''}
@@ -77,7 +96,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       else if (/^(→|->|🡢)/.test(core)) { cls = 'ar'; }
       else if (/^\/==/.test(core)) { cls = 'hl'; txt = core.replace(/^\/==\s*/, ''); }
       else if (/^※/.test(core)) { cls = 'note'; }
-      return `<div class="ln ${cls}${mk ? ' mk' : ''}">${mk ? `<span class="chk">${esc(m[1])}</span>` : ''}${esc(txt)}</div>`;
+      return `<div class="ln ${cls}${mk ? ' mk' : ''}">${mk ? `<span class="chk">${esc(m[1])}</span>` : ''}${emph(esc(txt))}</div>`;
     }
     const linesHTML = (arr) => (arr || []).map(lineHTML).join('');
     function splitAppeal(lines) {
@@ -99,14 +118,14 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function productView(p, idx) {
       const secs = p.sections; const find = (k) => secs.find((s) => s.label === k);
       const sid = (s) => `${p.key}-s${secs.indexOf(s)}`;
-      const priceCards = p.prices.map((x) => `<div class="pcard"><div class="o">${esc(x.opt)} 라이브 혜택가</div><div class="lp">${won(x.live)}</div><div class="rp"><span class="strike">${won(x.list)}</span> · 상시 ${won(x.regular)}${rate(x) != null ? ` · <b>${Math.round(rate(x))}%</b>` : ''}</div></div>`).join('');
+      const priceCards = p.prices.map((x) => `<div class="pcard"><div class="o">${esc(x.opt)} 라이브 혜택가</div><div class="lp">${won(liveOf(x))}</div><div class="rp"><span class="strike">${won(x.list)}</span> · 상시 ${won(x.regular)}${rate(x) != null ? ` · <b>${Math.round(rate(x))}%</b>` : ''}</div></div>`).join('');
       const links = p.prices.filter((x) => x.link).map((x) => `<a class="lg-btn line" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.opt)} 상품 페이지 ↗</a>`).join(' ');
       const ordered = [...LAYOUT.map(find).filter(Boolean), ...secs.filter((s) => !LAYOUT.includes(s.label))];
-      const jump = `<a href="#${p.key}-top">제품 요약·가격</a>` + ordered.map((s) => `<a href="#${sid(s)}">${esc(s.label.replace('실제 리뷰글', '리뷰'))}</a>`).join('') + (p.banners.length ? `<a href="#${p.key}-banner">송출 배너·영상</a>` : '');
+      const jump = `<a href="#${p.key}-top">제품 요약·가격</a>` + ordered.map((s) => `<a href="#${sid(s)}">${s.important ? '⭐ ' : ''}${esc(s.label.replace('실제 리뷰글', '리뷰'))}</a>`).join('') + (p.banners.length ? `<a href="#${p.key}-banner">송출 배너·영상</a>` : '');
       let h = `<section class="hero" id="${p.key}-top"><div class="ph">${photo(p.photo)}</div>
         <div><span class="badge">${idx + 1}번째 제품${p.tag ? ' · ' + esc(p.tag) : ''}</span><h2>${esc(p.name)}</h2><div class="sbt">${esc(p.sub)}</div>
         ${p.summary ? `<div class="sum ${hasMk(p.summary) ? 'mk' : ''}">${withChk(p.summary)}</div>` : ''}<div class="pc">${priceCards}</div>${links}</div></section>`;
-      const title = (s, extra = '') => `<h2 class="sec" id="${sid(s)}">${esc(s.label)}${extra}</h2>`;
+      const title = (s, extra = '') => `<h2 class="sec ${s.important ? 'impt' : ''}" id="${sid(s)}">${esc(s.label)}${s.important ? '<span class="impb">⭐ 꼭 강조해 주세요</span>' : ''}${extra}</h2>`;
       const lw = (s) => (s.lines || []).reduce((a, l) => a + Math.max(1, Math.ceil(String(l).length / 38)), 0);
       let two = [];
       const flushTwo = () => {
@@ -134,7 +153,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
         } else if (/리뷰/.test(L)) {
           h += title(s) + `<div class="rv">${(s.lines || []).filter((x) => String(x).trim()).map((x) => /^※/.test(String(x).trim()) ? `<div class="q" style="border-style:dashed"><p class="muted">${withChk(x)}</p></div>` : `<div class="q ${hasMk(x) ? 'mk' : ''}"><p>${withChk(x)}</p></div>`).join('')}</div>`;
         } else {
-          h += title(s) + `<div class="card ${/핵심|추가/.test(L) ? 'key' : ''}">${linesHTML(s.lines)}</div>`;
+          h += title(s) + `<div class="card ${/핵심|추가/.test(L) ? 'key' : ''} ${s.important ? 'imp' : ''}">${linesHTML(s.lines)}</div>`;
         }
       });
       flushTwo();
@@ -150,7 +169,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
         <div class="card"><div class="k">혜택 유지 기간</div><div style="font-weight:600;font-size:15px;margin-top:4px">${String(D.period || '').split('\n').map((l) => `<div class="${hasMk(l) ? 'ln mk' : ''}">${withChk(l)}</div>`).join('') || '<span class="muted">-</span>'}</div></div></div>`;
       if (ps.length) {
         h += `<h2 class="sec">진행 순서 <span class="muted" style="font-weight:500">누르면 제품별 가이드로 이동</span></h2><div class="order">${ps.map((p, i) => `<button class="oc" style="--c:${p.color}" data-go="${p.key}"><span class="num">${i + 1}</span>${photo(p.photo)}<div class="nm">${esc(p.name)}</div><div class="sb">${esc(p.sub)} ${p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ''}</div></button>`).join('')}</div>`;
-        const rows = ps.map((p) => p.prices.map((x, j) => `<tr>${j == 0 ? `<td class="l" rowspan="${p.prices.length}"><div class="pname">${p.photo ? `<img src="${esc(IMG(p.photo))}" alt="">` : ''}${esc(p.name)}</div></td>` : ''}<td>${esc(x.opt)}</td><td class="hide-m strike">${won(x.list)}</td><td>${won(x.regular)}</td><td class="live">${won(x.live)}</td><td><b>${rate(x) != null ? Math.round(rate(x)) + '%' : '-'}</b></td><td class="hide-m">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">열기 ↗</a>` : ''}</td></tr>`).join('')).join('');
+        const rows = ps.map((p) => p.prices.map((x, j) => `<tr>${j == 0 ? `<td class="l" rowspan="${p.prices.length}"><div class="pname">${p.photo ? `<img src="${esc(IMG(p.photo))}" alt="">` : ''}${esc(p.name)}</div></td>` : ''}<td>${esc(x.opt)}</td><td class="hide-m strike">${won(x.list)}</td><td>${won(x.regular)}</td><td class="live">${won(liveOf(x))}</td><td><b>${rate(x) != null ? Math.round(rate(x)) + '%' : '-'}</b></td><td class="hide-m">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">열기 ↗</a>` : ''}</td></tr>`).join('')).join('');
         if (rows) h += `<h2 class="sec">가격표</h2><table class="price"><thead><tr><th style="text-align:left">제품</th><th>구성</th><th class="hide-m">정가</th><th>상시가</th><th>라이브 혜택가</th><th>할인율</th><th class="hide-m">링크</th></tr></thead><tbody>${rows}</tbody></table>`;
       } else h += `<div class="card" style="margin-top:20px">아직 등록된 제품이 없어요.${opts.readonly ? '' : ' 편집하기 → 라이브 제품 순서에서 제품을 추가해 주세요.'}</div>`;
       const evs = D.events.filter((e, i) => !D.events.some((o, j) => j !== i && String(o.text).length > String(e.text).length && String(o.text).includes(e.text) && e.text));
@@ -170,7 +189,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     const fTa = (p, label, val, kind = 'text', hint = '') => { const v = kind === 'lines' ? (val || []).join('\n') : kind === 'kw' ? (val || []).map((x) => x[0] + ' | ' + (x[1] ?? '')).join('\n') : (val || ''); const rows = Math.min(24, Math.max(2, String(v).split('\n').length + 1)); return `<label class="fld"><span>${label}</span><textarea rows="${rows}" data-p="${p}" data-t="${kind}">${esc(v)}</textarea></label>${hint ? `<div class="edhint">${hint}</div>` : ''}`; };
     const ctl = (p) => `<button class="lg-btn sm line" data-act="up" data-p="${p}" title="위로">↑</button><button class="lg-btn sm line" data-act="down" data-p="${p}" title="아래로">↓</button><button class="lg-btn sm danger" data-act="del" data-p="${p}">삭제</button>`;
     const imgList = (p, arr, single = false) => `<div class="thumbs" data-dropp="${p}" data-single="${single ? 1 : 0}">${(single ? (arr ? [arr] : []) : (arr || [])).map((s, i) => `<div class="th"><img src="${esc(IMG(s))}" alt=""><div class="x">${single ? '' : `<button data-act="up" data-p="${p}.${i}" title="앞으로">←</button><button data-act="down" data-p="${p}.${i}" title="뒤로">→</button>`}<button data-act="${single ? 'clear' : 'del'}" data-p="${single ? p : p + '.' + i}" title="삭제">✕</button></div></div>`).join('')}<label class="up">＋ 이미지<br>${single ? '교체' : '추가'}<input type="file" accept="image/*" ${single ? '' : 'multiple'} data-up="${p}" data-single="${single ? 1 : 0}"></label></div>`;
-    const HELP = `<div class="help"><b>편집 방법</b> · 글 상자 한 줄 = 화면 한 줄. 줄 맨 앞 기호로 모양이 정해져요: <code>&lt;제목&gt;</code> 소제목 · <code>•</code> 굵은 항목 · <code>-</code> 점 항목 · <code>·</code> 들여쓴 항목 · <code>:</code> 설명 · <code>/==</code> 강조 상자 · <code>※</code> 작은 메모 · <code>[확인 필요]</code> 주황 표시.<br>이미지는 ＋ 칸을 누르거나 끌어다 놓으면 돼요. 다 고친 뒤 <b>💾 저장</b>을 눌러야 팀원 화면에도 반영돼요.</div>`;
+    const HELP = `<div class="help"><b>편집 방법</b> · 글 상자 한 줄 = 화면 한 줄. 줄 맨 앞 기호로 모양이 정해져요: <code>&lt;제목&gt;</code> 소제목 · <code>•</code> 굵은 항목 · <code>-</code> 점 항목 · <code>·</code> 들여쓴 항목 · <code>:</code> 설명 · <code>/==</code> 강조 상자 · <code>※</code> 작은 메모 · <code>[확인 필요]</code> 주황 표시(업체 파일에선 숨김) · <code>**글자**</code> 형광펜 강조(업체에도 보임). 강조할 글자를 드래그하고 위쪽 <b>🖍 선택한 글자 강조</b>를 눌러도 돼요.<br>이미지는 ＋ 칸을 누르거나 끌어다 놓으면 돼요. 다 고친 뒤 <b>💾 저장</b>을 눌러야 팀원 화면에도 반영돼요.</div>`;
     function bannerEditor(p, b, i, withGroup = false) {
       return `<div class="ecard"><h3>배너 ${i + 1}<span class="sp"></span>${ctl(p + '.' + i)}</h3>
         <div class="row c3">${fIn(p + '.' + i + '.type', '종류 (상단배너·GIF·영상 등)', b.type)}${withGroup ? fIn(p + '.' + i + '.group', '구분', b.group) : ''}${fIn(p + '.' + i + '.note', '메모 (이미지 없을 때 표시)', b.note)}</div>
@@ -184,10 +203,10 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
         <div><div class="row c4">${fIn(P + '.name', '제품명', p.name)}${fIn(P + '.sub', '한 줄 설명', p.sub)}${fIn(P + '.tag', '뱃지 (BEST·신제품 등)', p.tag)}${fIn(P + '.color', '대표 색', p.color, 'color')}</div>
         ${fTa(P + '.summary', '핵심 요약 (맨 위 회색 상자)', p.summary)}</div></div></div>`;
       h += `<div class="ecard"><h3>가격 <span class="muted" style="font-weight:500">할인율은 정가·라이브 혜택가로 자동 계산</span><span class="sp"></span><button class="lg-btn sm line" data-act="push" data-p="${P}.prices" data-tpl="price">＋ 구성 추가</button></h3>
-        ${p.prices.map((x, i) => `<div class="row c5">${fIn(`${P}.prices.${i}.opt`, '구성', x.opt)}${fIn(`${P}.prices.${i}.list`, '정가', x.list, 'num')}${fIn(`${P}.prices.${i}.regular`, '상시가', x.regular, 'num')}${fIn(`${P}.prices.${i}.live`, '라이브 혜택가', x.live, 'num')}${fIn(`${P}.prices.${i}.link`, '상품 링크', x.link)}<div style="padding-top:22px">${ctl(`${P}.prices.${i}`)}</div></div>`).join('')}</div>`;
+        ${p.prices.map((x, i) => `<div class="row c5">${fIn(`${P}.prices.${i}.opt`, '구성', x.opt)}${fIn(`${P}.prices.${i}.list`, '정가', x.list, 'num')}${fIn(`${P}.prices.${i}.regular`, '상시가', x.regular, 'num')}${fIn(`${P}.prices.${i}.live`, '라이브 혜택가 (비우면 자동)', x.live, 'num')}${fIn(`${P}.prices.${i}.link`, '상품 링크', x.link)}<div style="padding-top:22px">${ctl(`${P}.prices.${i}`)}</div></div><div class="autohint" data-auto="${P}.prices.${i}"></div>`).join('')}</div>`;
       p.sections.forEach((s, i) => {
         const sp = `${P}.sections.${i}`;
-        h += `<div class="ecard"><h3><input class="secname" data-p="${sp}.label" data-t="text" value="${esc(s.label)}"><span class="sp"></span>${ctl(sp)}</h3>
+        h += `<div class="ecard"><h3><input class="secname" data-p="${sp}.label" data-t="text" value="${esc(s.label)}"><label class="impchk"><input type="checkbox" data-p="${sp}.important" data-t="bool" ${s.important ? 'checked' : ''}> ⭐ 업체에 강조할 항목</label><span class="sp"></span>${ctl(sp)}</h3>
           ${/키워드/.test(s.label) ? fTa(sp + '.keywords', '키워드 | 검색 수 (한 줄에 하나)', s.keywords, 'kw') + fTa(sp + '.lines', '키워드 아래 메모', s.lines, 'lines') : fTa(sp + '.lines', '내용', s.lines, 'lines', s.label === '소구점' ? '&lt;위협소구&gt; 처럼 꺾쇠로 감싼 줄마다 카드가 나뉘어요.' : (/리뷰/.test(s.label) ? '한 줄 = 리뷰 카드 하나' : ''))}</div>`;
       });
       h += `<div class="ecard addrow"><b>항목 추가</b>${SEC_OPTS.map((o) => `<button class="lg-btn sm ghost" data-act="push" data-p="${P}.sections" data-tpl="section" data-label="${o}">＋ ${o}</button>`).join('')}<button class="lg-btn sm ghost" data-act="push" data-p="${P}.sections" data-tpl="section" data-label="새 항목">＋ 직접 입력</button></div>`;
@@ -197,6 +216,12 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function overviewEditor() {
       let h = HELP + `<div class="ecard"><h3>라이브 기본 정보</h3><div class="row c3">${fIn('title', '페이지 제목', D.title)}${fIn('date', '라이브 날짜', D.date)}${fIn('time', '시간', D.time)}</div>
         <div class="row c2">${fIn('live_url', '라이브 페이지 링크', D.live_url)}${fIn('updated', '업데이트 날짜', D.updated)}</div>${fTa('period', '혜택 유지 기간', D.period)}</div>`;
+      const PR = D.price_rule;
+      h += `<div class="ecard"><h3>라이브 혜택가 자동 계산 규칙 <span class="muted" style="font-weight:500">이 회차 모든 제품에 적용</span></h3>
+        <div class="row c3">${fIn('price_rule.minus', '기본 차감액 (원) · 예: 라이브 1,000 + 알림쿠폰 1,000', PR.minus, 'num')}${fIn('price_rule.round', '올림 단위 (원)', PR.round, 'num')}<div></div></div>
+        ${(PR.tiers || []).map((x, i) => `<div class="row c3">${fIn(`price_rule.tiers.${i}.min`, `구간 ${i + 1}: 상시가가 이 금액 이상이면`, x.min, 'num')}${fIn(`price_rule.tiers.${i}.pct`, '추가 할인율 (%)', x.pct, 'num')}<div style="padding-top:22px">${ctl('price_rule.tiers.' + i)}</div></div>`).join('')}
+        <button class="lg-btn sm ghost" data-act="push" data-p="price_rule.tiers" data-tpl="tier">＋ 할인 구간 추가</button>
+        <div class="edhint" style="margin-top:10px">계산: (상시가 − 차감액) × (1 − 구간 할인율), ${esc(PR.round || 10)}원 단위 올림 · 할인율 = (정가 − 라이브 혜택가) ÷ 정가. 제품 가격 칸의 "라이브 혜택가"를 비워두면 이 규칙으로 자동 계산되고, 숫자를 넣으면 그 값이 우선이에요.</div></div>`;
       const cat = opts.catalog || [];
       const pick = cat.length ? `<select class="pick" data-r="pick"><option value="">＋ 제품 선택해서 추가</option>${['강아지', '고양이'].map((sp) => `<optgroup label="${sp}">${cat.filter((c) => c.species === sp).map((c) => `<option value="${esc(c.slug)}">${esc(c.name)}${c.sub ? ' · ' + esc(c.sub) : ''}${D.products.some((p) => p.name === c.name) ? ' (이미 있음)' : ''}</option>`).join('')}</optgroup>`).join('')}</select>` : '';
       h += `<div class="ecard"><h3>라이브 제품 순서<span class="sp"></span>${pick}<button class="lg-btn sm ghost" data-act="push" data-p="products" data-tpl="product">＋ 직접 입력</button></h3>${cat.length ? '<div class="edhint">목록에서 고르면 제품명·사진·정가·상시가·상품 링크가 자동으로 채워지고, 지난 회차에 같은 제품이 있으면 가장 최근 가이드 내용(소구점·원료·리뷰·배너)도 같이 불러와요. 라이브 혜택가만 직접 넣어 주세요.</div>' : ''}${D.products.map((p, i) => `<div class="prow"><b>${i + 1}</b>${p.photo ? `<img src="${esc(IMG(p.photo))}" alt="">` : ''}<span>${esc(p.name)}</span>${ctl('products.' + i)}</div>`).join('')}<div class="edhint" style="margin-top:8px">가격·내용은 각 제품 탭에서 고쳐요.</div></div>`;
@@ -247,7 +272,8 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       else if (CUR === 'banner') html = EDIT ? bannerPanelEditor() : bannerView();
       else { const i = D.products.indexOf(p); html = EDIT ? productEditor(p, i) : productView(p, i); }
       R('panels').innerHTML = `<div class="panel on" style="${p ? `--accent:${p.color};--c:${p.color}` : ''}">${html}</div>`;
-      fitCols(); spy();
+      fitCols(); spy(); updateAuto();
+      if (R('emph')) R('emph').style.display = EDIT ? '' : 'none';
     }
     function go(k) { CUR = k; render(); window.scrollTo({ top: 0 }); root.querySelector(`.tab[data-k="${k}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 
@@ -257,15 +283,43 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function setVal(el) {
       const [o, k] = resolve(el.dataset.p); const t = el.dataset.t; let v = el.value;
       if (t === 'num') v = v === '' ? null : Number(v);
+      else if (t === 'bool') v = !!el.checked;
       else if (t === 'lines') v = v.split('\n');
       else if (t === 'kw') v = v.split('\n').filter((x) => x.trim()).map((x) => { const [a, b] = x.split('|'); const n = (b || '').replace(/[^0-9]/g, ''); return [a.trim(), n ? Number(n) : null]; });
       o[k] = v; setDirty(true);
+    }
+    function updateAuto() {
+      root.querySelectorAll('[data-auto]').forEach((el) => {
+        let x; try { const [o, k] = resolve(el.dataset.auto); x = o[k]; } catch (e) { return; }
+        if (!x) return;
+        const c = calcLive(x.regular); const r = rate(x);
+        el.innerHTML = isAuto(x)
+          ? (c == null ? '상시가를 넣으면 라이브 혜택가가 자동 계산돼요' : `자동 계산 → 라이브 혜택가 <b>${won(c)}</b> · 할인율 <b>${r != null ? Math.round(r) + '%' : '-'}</b>`)
+          : `직접 입력한 값을 써요 (자동 계산이면 ${won(c)}) · 할인율 <b>${r != null ? Math.round(r) + '%' : '-'}</b> · 칸을 비우면 자동으로 돌아가요`;
+        el.classList.toggle('manual', !isAuto(x));
+      });
+    }
+    let lastField = null;
+    function emphasize() {
+      const el = lastField;
+      if (!EDIT || !el || !root.contains(el)) { status('강조할 글 상자에서 글자를 드래그한 뒤 눌러 주세요'); return; }
+      const s = el.selectionStart, e = el.selectionEnd; const v = el.value;
+      if (s == null || s === e) { status('강조할 글자를 먼저 드래그해서 선택해 주세요'); el.focus(); return; }
+      const sel = v.slice(s, e);
+      let nv, ns, ne;
+      if (v.slice(s - 2, s) === '**' && v.slice(e, e + 2) === '**') { nv = v.slice(0, s - 2) + sel + v.slice(e + 2); ns = s - 2; ne = e - 2; }
+      else if (/^\*\*[\s\S]*\*\*$/.test(sel)) { const inner = sel.slice(2, -2); nv = v.slice(0, s) + inner + v.slice(e); ns = s; ne = s + inner.length; }
+      else { const lines = sel.split('\n').map((l) => (l.trim() ? l.replace(/^(\s*(?:[•\-·:]\s*|\/==\s*|<)?)(.*?)(>?\s*)$/, (m, a, b, c) => b ? `${a}**${b}**${c}` : m) : l)); const w = lines.join('\n'); nv = v.slice(0, s) + w + v.slice(e); ns = s; ne = s + w.length; }
+      el.value = nv; el.focus(); el.setSelectionRange(ns, ne);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      status('강조를 바꿨어요 · 미리보기에서 확인해 보세요');
     }
     const TPL = {
       banner: () => ({ type: '상단배너', title: '', detail: '', note: '', images: [] }),
       price: () => ({ opt: '1개', list: null, regular: null, live: null, link: '' }),
       event: () => ({ kind: '구매 혜택', text: '', link: '' }),
       toprow: () => ({ label: '', text: '' }),
+      tier: () => ({ min: 30000, pct: 5 }),
       section: (lab) => ({ label: lab, lines: [''], keywords: [] }),
       product: () => ({ key: 'p' + Date.now().toString(36), name: '새 제품', sub: '', tag: '', color: '#6B7280', summary: '', photo: '', prices: [TPL.price(), Object.assign(TPL.price(), { opt: '3개 세트' })], sections: [{ label: '방송 핵심 포인트', lines: [''] }, { label: '소구점', lines: ['<위협소구>', ''] }, { label: '원료정보', lines: [''] }, { label: '제품정보', lines: [''] }, { label: '실제 리뷰글', lines: [''] }], banners: [] }),
     };
@@ -320,7 +374,8 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       if (t.dataset.act) { e.preventDefault(); return act(t); }
       if (t.matches('.bc .imgs img') && !EDIT) { R('zoom').querySelector('img').src = t.src; R('zoom').classList.add('on'); }
     }, SIG);
-    root.addEventListener('input', (e) => { const el = e.target; if (el.dataset.p && el.dataset.t) { setVal(el); if (el.tagName === 'TEXTAREA') el.rows = Math.min(24, Math.max(2, el.value.split('\n').length + 1)); } }, SIG);
+    root.addEventListener('focusin', (e) => { const el = e.target; if (el.dataset && el.dataset.p && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.dataset.t === 'text'))) lastField = el; }, SIG);
+    root.addEventListener('input', (e) => { const el = e.target; if (el.dataset.p && el.dataset.t) { setVal(el); updateAuto(); if (el.tagName === 'TEXTAREA') el.rows = Math.min(24, Math.max(2, el.value.split('\n').length + 1)); } }, SIG);
     root.addEventListener('change', (e) => { const el = e.target; if (el.dataset.up) upload(el.dataset.up, el.files, el.dataset.single === '1'); else if (el.tagName === 'SELECT' && el.dataset.p) setVal(el); else if (el.dataset.r === 'chk') root.classList.toggle('hide-chk', !el.checked);
       else if (el.dataset.r === 'pick' && el.value) {
         const slug = el.value; el.disabled = true; status('제품 불러오는 중...');
@@ -342,6 +397,8 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     R('modal').onclick = (e) => { if (e.target === R('modal')) closeModal(); };
     R('myes').onclick = () => { closeModal(); opts.onDelete && opts.onDelete(opts.currentId); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); }, SIG);
+    if (R('emph')) R('emph').onmousedown = (e) => e.preventDefault();
+    if (R('emph')) R('emph').onclick = emphasize;
     if (R('mode')) R('mode').onclick = () => { EDIT = !EDIT; render(); window.scrollTo({ top: 0 }); };
     if (R('save')) R('save').onclick = async () => { status('저장 중...'); try { await opts.onSave(D); setDirty(false); status('저장했어요 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); } catch (e) { status('⚠ 저장 실패: ' + (e && e.message ? e.message : e)); } };
     if (R('export')) R('export').onclick = async () => {
