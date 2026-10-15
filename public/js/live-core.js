@@ -13,6 +13,7 @@
   const rate = (x) => (x.list && x.live) ? (x.list - x.live) / x.list * 100 : null;
   const LAYOUT = ['방송 핵심 포인트', '소구점', '원료정보', '제품정보', '실제 리뷰글', '건강정보', '키워드', '추가 소구점'];
   const SEC_OPTS = LAYOUT;
+  const SL_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="79" height="28" viewBox="0 0 79 28"><title id="wa_logo_title">쇼핑라이브</title><defs><linearGradient id="lgsl_grad" x1="49.999%" x2="49.999%" y1="4.561%" y2="105.472%"><stop offset="0%" stop-color="#F4361D"></stop><stop offset="100%" stop-color="#F61C00"></stop></linearGradient></defs><g fill="none" fill-rule="evenodd"><path fill="url(#lgsl_grad)" d="M77.605.806l-38.07 2.316a1.007 1.007 0 00-.946 1.006v17.376c0 .533.414.974.946 1.007l4.651.282v4.784c0 .166.188.261.322.163l6.153-4.554 26.944 1.64a1.009 1.009 0 001.07-1.006V1.813a1.01 1.01 0 00-1.07-1.007"></path><path fill="#1E1E1E" d="M13.196 13.841h-2.524a.216.216 0 00-.216.216v3.623H7.885v-3.623a.215.215 0 00-.216-.216H5.145a.216.216 0 00-.216.216v3.623H.354a.215.215 0 00-.215.215v2.122c0 .12.096.216.215.216h17.633a.216.216 0 00.215-.216v-2.122a.215.215 0 00-.215-.215h-4.575v-3.623a.216.216 0 00-.216-.216"></path><path fill="#1E1E1E" d="M2.985 14.204L9.17 9.418l6.186 4.786a.215.215 0 00.303-.041l1.403-1.873a.219.219 0 00-.041-.3L11.34 7.6a1.635 1.635 0 01-.632-1.29V4.222a.215.215 0 00-.215-.215H7.847a.214.214 0 00-.215.215V6.31c0 .505-.234.98-.633 1.29L1.32 11.99a.216.216 0 00-.041.3l1.401 1.873c.072.095.21.115.304.04M31.886 3.414v10.028c0 .12.097.216.217.216h2.544c.12 0 .215-.097.215-.216V3.414a.215.215 0 00-.215-.216h-2.544a.217.217 0 00-.217.216m-8.902 7.28h2.78V6.103h-2.78v4.59zm6.983 0H28.49V6.102h1.478c.12 0 .215-.096.215-.215V3.85a.215.215 0 00-.215-.216H18.706a.216.216 0 00-.215.216v2.037c0 .119.097.215.215.215h1.543v4.592h-1.543a.215.215 0 00-.215.215v2.037c0 .119.097.215.215.215h11.261c.12 0 .215-.096.215-.215v-2.037a.215.215 0 00-.215-.215zm1.237 8.586c0 1.336-1.14 2.424-2.54 2.424-1.401 0-2.54-1.088-2.54-2.424 0-1.336 1.139-2.423 2.54-2.423 1.4 0 2.54 1.087 2.54 2.423m-2.54-5.116c-2.97 0-5.386 2.295-5.386 5.116 0 2.821 2.416 5.116 5.386 5.116 2.969 0 5.385-2.295 5.385-5.116 0-2.821-2.416-5.116-5.385-5.116"></path><path fill="#FFF" d="M46.525 7.175h-2.339v11.012h6.52v-2.319h-4.181zm6.159 11.012h2.339V7.175h-2.339zm21.067-8.693V7.175h-6.882v11.012h6.882v-2.319h-4.544v-2.104h3.8v-2.319h-3.8V9.494zM63.035 7.175l-1.954 8.223-1.953-8.223h-2.467l3.01 11.012h2.821l3.009-11.012z"></path></g></svg>`;
 
   function normalize(D) {
     D.products = D.products || [];
@@ -40,7 +41,7 @@
     const lives = opts.lives || [];
     root.innerHTML = `
 <header class="lg-top"><div class="lg-wrap lg-hd">
-  <div class="lg-logo">Dr<span>.</span>BY</div>
+  <div class="lg-logo"><span class="lg-dr">Dr<span>.</span>BY</span><span class="lg-x">×</span><span class="lg-sl">${SL_LOGO}</span></div>
   <div class="lg-ttl"><h1 data-r="title"></h1><div class="lg-meta" data-r="meta"></div></div>
   <a class="lg-btn" data-r="live" target="_blank" rel="noopener">라이브 페이지 열기 ↗</a>
   ${opts.readonly ? '' : '<label class="lg-toggle"><input type="checkbox" data-r="chk" checked> 확인 필요 표시</label>'}
@@ -57,7 +58,8 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
 <nav class="lg-tabs"><div class="lg-wrap" data-r="tabs"></div></nav>
 <main class="lg-main"><div class="lg-wrap" data-r="panels"></div></main>
 <footer class="lg-foot" data-r="foot"></footer>
-<div class="lg-zoom" data-r="zoom"><img alt=""></div>`;
+<div class="lg-zoom" data-r="zoom"><img alt=""></div>
+<div class="lg-modal" data-r="modal"><div class="lg-mbox"><div class="lg-micon">🗑</div><div class="lg-mtitle">정말로 이 회차를 삭제하시겠습니까?</div><div class="lg-mdesc" data-r="mdesc"></div><div class="lg-mbtns"><button class="lg-btn line" data-r="mno">아니요</button><button class="lg-btn red" data-r="myes">삭제</button></div></div></div>`;
     const R = (k) => root.querySelector(`[data-r="${k}"]`);
     if (opts.readonly) root.classList.add('hide-chk');
 
@@ -272,8 +274,8 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       if (a === 'newLive') return opts.onNew && opts.onNew();
       if (a === 'delLive') {
         const lb = (lives.find((l) => l.id === opts.currentId) || {}).label || opts.currentId;
-        const typed = prompt(`[${lb}] 회차를 통째로 삭제해요.\n삭제한 내용은 기록으로 남아서 나중에 되살릴 수 있어요.\n\n삭제하려면 아래 칸에 "삭제"라고 적어 주세요.`, '');
-        if (typed && typed.trim() === '삭제') opts.onDelete(opts.currentId);
+        R('mdesc').textContent = `[${lb}] 회차 전체가 삭제돼요. 삭제한 내용은 기록으로 남아서 나중에 되살릴 수 있어요.`;
+        R('modal').classList.add('on'); R('mno').focus();
         return;
       }
       if (a === 'push') { const [o, k] = resolve(path); const item = TPL[btn.dataset.tpl](btn.dataset.label); o[k].push(item); if (btn.dataset.tpl === 'product') CUR = item.key; }
@@ -335,6 +337,11 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     root.addEventListener('drop', (e) => { const z = e.target.closest('[data-dropp]'); if (z && EDIT) { e.preventDefault(); z.classList.remove('drop'); upload(z.dataset.dropp, e.dataTransfer.files, z.dataset.single === '1'); } }, SIG);
     addEventListener('scroll', spy, { passive: true, signal: AC.signal });
     let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fitCols, 150); }, SIG);
+    const closeModal = () => R('modal').classList.remove('on');
+    R('mno').onclick = closeModal;
+    R('modal').onclick = (e) => { if (e.target === R('modal')) closeModal(); };
+    R('myes').onclick = () => { closeModal(); opts.onDelete && opts.onDelete(opts.currentId); };
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); }, SIG);
     if (R('mode')) R('mode').onclick = () => { EDIT = !EDIT; render(); window.scrollTo({ top: 0 }); };
     if (R('save')) R('save').onclick = async () => { status('저장 중...'); try { await opts.onSave(D); setDirty(false); status('저장했어요 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); } catch (e) { status('⚠ 저장 실패: ' + (e && e.message ? e.message : e)); } };
     if (R('export')) R('export').onclick = async () => {

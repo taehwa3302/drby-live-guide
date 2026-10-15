@@ -186,3 +186,17 @@
  .lg .kw .r{grid-template-columns:120px 1fr 54px}.lg .price{font-size:13px}.lg .price .hide-m{display:none}
 }
 @media print{.lg-tabs,.lg-toggle,.lg .side,.lg-toolbar,.lg-lives{display:none}}
+
+/* 쇼핑라이브 로고 + 삭제 확인창 (2026-10-14) */
+.lg-logo{display:flex;align-items:center;gap:8px}
+.lg-logo .lg-x{color:#9AA0A8;font-weight:600;font-size:16px}
+.lg-sl{display:inline-flex}.lg-sl svg{height:26px;width:auto;display:block}
+.lg-btn.red{background:linear-gradient(90deg,#F4361D,#E0245E)}
+.lg-modal{position:fixed;inset:0;z-index:200;background:rgba(17,24,39,.55);display:none;place-items:center;padding:20px}
+.lg-modal.on{display:grid}
+.lg-mbox{position:relative;z-index:1;opacity:1;width:100%;max-width:400px;background:#fff;border-radius:18px;padding:28px 24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.lg-micon{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#FFF0EC;display:grid;place-items:center;font-size:24px}
+.lg-mtitle{font-size:18px;font-weight:800;letter-spacing:-.4px}
+.lg-mdesc{font-size:14px;color:#5D6470;margin:8px 0 20px;line-height:1.6}
+.lg-mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lg-mbtns .lg-btn{justify-content:center;padding:12px}
