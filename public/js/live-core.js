@@ -40,6 +40,8 @@
       p.color = p.color || '#6B7280';
     });
     D.price_rule = D.price_rule || JSON.parse(JSON.stringify(DEFAULT_RULE));
+    D.pip = D.pip || { note: '라이브 화면 위에 작게 띄우는 문구예요. 문구는 20자 이내로 짧게, 해당 제품 설명할 때 띄워 주세요.', items: [] };
+    D.pip.items = D.pip.items || []; D.pip.items.forEach((x) => { x.images = x.images || []; });
     D.pop = D.pop || { title: '', images: [] }; D.pop.images = D.pop.images || [];
     D.common_banners = D.common_banners || []; D.events = D.events || []; D.top_rows = D.top_rows || [];
     D.notice = D.notice || []; D.brand = D.brand || [];
@@ -179,8 +181,18 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       if (D.notice.length || D.brand.length) h += `<div class="grid2">${D.notice.length ? `<div><h2 class="sec">진행 톤 · 공지</h2><div class="card">${linesHTML(D.notice)}</div></div>` : ''}${D.brand.length ? `<div><h2 class="sec">브랜드 소개</h2><div class="card">${linesHTML(D.brand)}</div></div>` : ''}</div>`;
       return h;
     }
+    function pipView() {
+      const it = D.pip.items;
+      return `<h2 class="sec">PIP 요청 <span class="muted" style="font-weight:500">라이브 화면 위 작은 문구</span></h2>
+        ${D.pip.note ? `<div class="pipnote ${hasMk(D.pip.note) ? 'mk' : ''}">${withChk(D.pip.note)}</div>` : ''}
+        ${it.length ? `<div class="pipgrid">${it.map((x, i) => `<div class="pipc ${hasMk(x.text + x.sub + x.note) ? 'mk' : ''}">
+          <div class="piph"><span class="pipn">PIP ${i + 1}</span>${x.product ? `<span class="pipp">${esc(x.product)}</span>` : ''}</div>
+          <div class="pipt">${withChk(x.text || '')}</div>${x.sub ? `<div class="pips">${withChk(x.sub)}</div>` : ''}
+          ${x.note ? `<div class="pipm">${withChk(x.note)}</div>` : ''}
+          ${x.images && x.images.length ? `<div class="pipimgs">${x.images.map((s) => `<img loading="lazy" src="${esc(IMG(s))}" alt="">`).join('')}</div>` : ''}</div>`).join('')}</div>` : '<div class="card muted">등록된 PIP가 없어요.</div>'}`;
+    }
     function bannerView() {
-      return `<h2 class="sec">공통 배너 · 오프닝</h2>${D.common_banners.length ? `<div class="bn">${D.common_banners.map(bannerCard).join('')}</div>` : '<div class="card muted">등록된 공통 배너가 없어요.</div>'}
+      return pipView() + `<h2 class="sec">공통 배너 · 오프닝</h2>${D.common_banners.length ? `<div class="bn">${D.common_banners.map(bannerCard).join('')}</div>` : '<div class="card muted">등록된 공통 배너가 없어요.</div>'}
         <h2 class="sec">POP 판넬</h2><div class="card"><div class="muted" style="margin-bottom:12px;white-space:pre-line">${esc(D.pop.title)}</div>${D.pop.images.length ? `<div class="bn">${D.pop.images.map((s) => `<div class="bc"><div class="imgs"><img loading="lazy" src="${esc(IMG(s))}" alt=""></div></div>`).join('')}</div>` : '<span class="muted">등록된 POP 이미지가 없어요.</span>'}</div>`;
     }
 
@@ -230,8 +242,16 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       h += `<div class="row c2"><div class="ecard">${fTa('notice', '진행 톤 · 공지', D.notice, 'lines')}</div><div class="ecard">${fTa('brand', '브랜드 소개', D.brand, 'lines')}</div></div>`;
       return h;
     }
+    function pipEditor() {
+      return `<h2 class="sec">PIP 요청 <button class="lg-btn sm blue" data-act="push" data-p="pip.items" data-tpl="pip">＋ PIP 추가</button></h2>
+        <div class="ecard">${fTa('pip.note', 'PIP 안내 문구 (맨 위에 보여요)', D.pip.note)}</div>
+        ${D.pip.items.map((x, i) => `<div class="ecard"><h3>PIP ${i + 1}<span class="sp"></span>${ctl('pip.items.' + i)}</h3>
+          <div class="row c2">${fIn(`pip.items.${i}.product`, '어느 제품 / 언제 띄울지 (예: 브레스 소개 중)', x.product)}<label class="fld"><span>PIP 문구 <b class="cnt" data-cnt="pip.items.${i}.text"></b></span><input type="text" data-p="pip.items.${i}.text" data-t="text" value="${esc(x.text ?? '')}" placeholder="20자 이내 권장"></label></div>
+          <div class="row c2">${fIn(`pip.items.${i}.sub`, '보조 문구 (선택)', x.sub)}${fTa(`pip.items.${i}.note`, '업체 전달 메모 (선택)', x.note)}</div>
+          <div class="fld"><span>참고 이미지 (선택)</span></div>${imgList(`pip.items.${i}.images`, x.images)}</div>`).join('')}`;
+    }
     function bannerPanelEditor() {
-      return HELP + `<h2 class="sec">공통 배너 · 오프닝 <button class="lg-btn sm blue" data-act="push" data-p="common_banners" data-tpl="banner">＋ 배너 추가</button></h2>${D.common_banners.map((b, i) => bannerEditor('common_banners', b, i, true)).join('')}
+      return HELP + pipEditor() + `<h2 class="sec">공통 배너 · 오프닝 <button class="lg-btn sm blue" data-act="push" data-p="common_banners" data-tpl="banner">＋ 배너 추가</button></h2>${D.common_banners.map((b, i) => bannerEditor('common_banners', b, i, true)).join('')}
         <h2 class="sec">POP 판넬</h2><div class="ecard">${fTa('pop.title', 'POP 안내 문구', D.pop.title)}<div class="fld"><span>POP 이미지</span></div>${imgList('pop.images', D.pop.images)}</div>`;
     }
 
@@ -287,7 +307,15 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       else if (t === 'kw') v = v.split('\n').filter((x) => x.trim()).map((x) => { const [a, b] = x.split('|'); const n = (b || '').replace(/[^0-9]/g, ''); return [a.trim(), n ? Number(n) : null]; });
       o[k] = v; setDirty(true);
     }
+    function updateCounts() {
+      root.querySelectorAll('[data-cnt]').forEach((el) => {
+        let v = ''; try { const [o, k] = resolve(el.dataset.cnt); v = String(o[k] || ''); } catch (e) { return; }
+        const n = [...v.replace(/\*\*|==|\[[^\]]{1,12} 확인\]\s*/g, '')].length;
+        el.textContent = `${n} / 20자`; el.classList.toggle('over', n > 20);
+      });
+    }
     function updateAuto() {
+      updateCounts();
       root.querySelectorAll('[data-auto]').forEach((el) => {
         let x; try { const [o, k] = resolve(el.dataset.auto); x = o[k]; } catch (e) { return; }
         if (!x) return;
@@ -342,6 +370,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       event: () => ({ kind: '구매 혜택', text: '', link: '' }),
       toprow: () => ({ label: '', text: '' }),
       tier: () => ({ min: 30000, pct: 5 }),
+      pip: () => ({ product: '', text: '', sub: '', note: '', images: [] }),
       section: (lab) => ({ label: lab, lines: [''], keywords: [] }),
       product: () => ({ key: 'p' + Date.now().toString(36), name: '새 제품', sub: '', tag: '', color: '#6B7280', summary: '', photo: '', prices: [TPL.price(), Object.assign(TPL.price(), { opt: '3개 세트' })], sections: [{ label: '방송 핵심 포인트', lines: [''] }, { label: '소구점', lines: ['<위협소구>', ''] }, { label: '원료정보', lines: [''] }, { label: '제품정보', lines: [''] }, { label: '실제 리뷰글', lines: [''] }], banners: [] }),
     };
@@ -389,13 +418,13 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       const fb = e.target.closest('[data-fmt]'); if (fb) { applyFmt(fb.dataset.fmt); return; }
       const z = e.target.closest('[data-r="zoom"]'); if (z) { z.classList.remove('on'); return; }
       const sa = e.target.closest('.side a'); if (sa) { e.preventDefault(); const el = root.querySelector(sa.getAttribute('href')); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (innerWidth <= 900 ? 170 : 130), behavior: 'smooth' }); return; }
-      const t = e.target.closest('[data-k],[data-go],[data-act],[data-live],.bc .imgs img');
+      const t = e.target.closest('[data-k],[data-go],[data-act],[data-live],.bc .imgs img,.pipimgs img');
       if (!t) return;
       if (t.dataset.live) { if (t.dataset.live !== opts.currentId) { if (DIRTY && !confirm('저장 안 된 수정이 있어요. 저장하지 않고 다른 회차로 갈까요?')) return; opts.onSwitch && opts.onSwitch(t.dataset.live); } return; }
       if (t.dataset.k) return go(t.dataset.k);
       if (t.dataset.go) return go(t.dataset.go);
       if (t.dataset.act) { e.preventDefault(); return act(t); }
-      if (t.matches('.bc .imgs img') && !EDIT) { R('zoom').querySelector('img').src = t.src; R('zoom').classList.add('on'); }
+      if (t.matches('.bc .imgs img,.pipimgs img') && !EDIT) { R('zoom').querySelector('img').src = t.src; R('zoom').classList.add('on'); }
     }, SIG);
     root.addEventListener('mouseup', (e) => { if (e.target.closest('[data-r="fmt"]')) return; const el = e.target; setTimeout(() => maybeShowFmt(el, e.clientX, e.clientY), 0); }, SIG);
     root.addEventListener('keyup', (e) => { const el = e.target; if (isTextField(el)) { if (e.shiftKey || e.key === 'Shift' || (e.ctrlKey && e.key === 'a')) maybeShowFmt(el); else hideFmt(); } }, SIG);

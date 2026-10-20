@@ -216,3 +216,21 @@
 .lg-fmt button:hover{background:rgba(255,255,255,.14)}
 .lg-fmt button b{font-weight:900;font-size:14px}
 .lg-fmt .hl{background:linear-gradient(transparent 50%,#B98A00 50%);padding:0 2px}
+
+/* PIP 요청 (2026-10-15) */
+.lg .pipnote{background:#F3F0EC;border-radius:12px;padding:10px 14px;font-size:14px;color:#4A505A;margin-bottom:12px}
+.lg .pipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lg .pipc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.lg .pipc.mk{background:var(--chkbg)}
+.lg.hide-chk .pipc.mk{background:#fff}
+.lg .piph{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.lg .pipn{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#F4361D,#E0245E);border-radius:6px;padding:2px 8px}
+.lg .pipp{font-size:12px;font-weight:700;color:#5D6470;background:#F1EEEA;border-radius:6px;padding:2px 8px}
+.lg .pipt{font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.35;color:#1E2229;background:#1E2229;color:#fff;border-radius:10px;padding:10px 14px;display:inline-block}
+.lg .pipt mark.em{background:linear-gradient(transparent 50%,#B98A00 50%);color:#fff}
+.lg .pips{font-size:14px;color:#3F4550;margin-top:8px;font-weight:600}
+.lg .pipm{font-size:13px;color:var(--sub);margin-top:8px;white-space:pre-line;border-top:1px dashed var(--line);padding-top:8px}
+.lg .pipimgs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.lg .pipimgs img{width:80px;height:80px;object-fit:contain;border-radius:8px;background:#F3F0EC;cursor:zoom-in}
+.lg .fld .cnt{float:right;font-weight:700;color:#1F7A4D}
+.lg .fld .cnt.over{color:#C92A2A}
