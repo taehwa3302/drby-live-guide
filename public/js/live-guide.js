@@ -58,6 +58,19 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   }
   const img = (src) => (src && src.startsWith('lg:') ? (urls.get(src.slice(3)) || '') : src);
 
+  async function saveNow(d) {
+    const id = current.id;
+        const { data: rows, error: se } = await s.from('live_guides').update({ data: d, label: makeLabel(d, current.label) }).eq('id', id).eq('updated_at', current.updated_at).select('updated_at,label');
+        if (se) throw se;
+        if (!rows || !rows.length) {
+          const { data: now } = await s.from('live_guides').select('updated_at,updated_by').eq('id', id).maybeSingle();
+          if (!confirm(`${now ? now.updated_by : '다른 사람'}님이 먼저 이 회차를 저장했어요. 내 수정으로 덮어쓸까요? (덮어쓰기 전 내용은 기록으로 남아요)`)) throw new Error('저장을 취소했어요');
+          const r2 = await s.from('live_guides').update({ data: d, label: makeLabel(d, current.label) }).eq('id', id).select('updated_at,label');
+          if (r2.error) throw r2.error;
+          current.updated_at = r2.data[0].updated_at;
+        } else current.updated_at = rows[0].updated_at;
+        await listLives();
+      }
   async function open(id) {
     allData = null;
     msg('라이브 가이드를 불러오는 중...');
@@ -83,16 +96,9 @@ export async function initLiveGuide({ s, email, isAdmin }) {
       onSwitch: (nid) => open(nid),
       onNew: () => createLive(),
       onSave: async (d) => {
-        const { data: rows, error: se } = await s.from('live_guides').update({ data: d, label: makeLabel(d, current.label) }).eq('id', id).eq('updated_at', current.updated_at).select('updated_at,label');
-        if (se) throw se;
-        if (!rows || !rows.length) {
-          const { data: now } = await s.from('live_guides').select('updated_at,updated_by').eq('id', id).maybeSingle();
-          if (!confirm(`${now ? now.updated_by : '다른 사람'}님이 먼저 이 회차를 저장했어요. 내 수정으로 덮어쓸까요? (덮어쓰기 전 내용은 기록으로 남아요)`)) throw new Error('저장을 취소했어요');
-          const r2 = await s.from('live_guides').update({ data: d, label: makeLabel(d, current.label) }).eq('id', id).select('updated_at,label');
-          if (r2.error) throw r2.error;
-          current.updated_at = r2.data[0].updated_at;
-        } else current.updated_at = rows[0].updated_at;
-        await listLives();
+        const prevUpdated = d.updated;
+        d.updated = new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\s/g, '').replace(/\.$/, '');
+        try { await saveNow(d); } catch (e) { d.updated = prevUpdated; throw e; }
       },
       onExport: (d) => exportVendor(d, id),
       catalog, pickProduct,

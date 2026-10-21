@@ -227,7 +227,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     }
     function overviewEditor() {
       let h = HELP + `<div class="ecard"><h3>라이브 기본 정보</h3><div class="row c3">${fIn('title', '페이지 제목', D.title)}${fIn('date', '라이브 날짜', D.date)}${fIn('time', '시간', D.time)}</div>
-        <div class="row c2">${fIn('live_url', '라이브 페이지 링크', D.live_url)}${fIn('updated', '업데이트 날짜', D.updated)}</div>${fTa('period', '혜택 유지 기간', D.period)}</div>`;
+        <div class="row c2">${fIn('live_url', '라이브 페이지 링크', D.live_url)}<label class="fld"><span>업데이트 날짜 (저장하면 오늘 날짜로 자동 변경)</span><input type="text" value="${esc(D.updated || '')}" disabled style="background:#F1EEEA;color:#5D6470"></label></div>${fTa('period', '혜택 유지 기간', D.period)}</div>`;
       const PR = D.price_rule;
       h += `<div class="ecard"><h3>라이브 혜택가 자동 계산 규칙 <span class="muted" style="font-weight:500">이 회차 모든 제품에 적용</span></h3>
         <div class="row c3">${fIn('price_rule.minus', '기본 차감액 (원) · 예: 라이브 1,000 + 알림쿠폰 1,000', PR.minus, 'num')}${fIn('price_rule.round', '올림 단위 (원)', PR.round, 'num')}<div></div></div>
@@ -453,7 +453,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     R('myes').onclick = () => { closeModal(); opts.onDelete && opts.onDelete(opts.currentId); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); }, SIG);
     if (R('mode')) R('mode').onclick = () => { hideFmt(); EDIT = !EDIT; render(); window.scrollTo({ top: 0 }); };
-    if (R('save')) R('save').onclick = async () => { status('저장 중...'); try { await opts.onSave(D); setDirty(false); status('저장했어요 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); } catch (e) { status('⚠ 저장 실패: ' + (e && e.message ? e.message : e)); } };
+    if (R('save')) R('save').onclick = async () => { status('저장 중...'); try { await opts.onSave(D); setDirty(false); const y = scrollY; render(); window.scrollTo({ top: y }); status('저장했어요 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); } catch (e) { status('⚠ 저장 실패: ' + (e && e.message ? e.message : e)); } };
     if (R('export')) R('export').onclick = async () => {
       const n = JSON.stringify(D).match(MKG) || [];
       if (DIRTY && !confirm('저장 안 된 수정도 파일에 들어가요. 계속할까요?')) return;
