@@ -1,6 +1,7 @@
 // 라이브 가이드 사이트: Supabase(live_guides 표 + live-guide 비공개 버킷)에 읽고 저장한다.
 // 화면 그리기는 /js/live-core.js(LiveCore), 디자인은 /css/live-guide.css (업체 전달용 파일도 같은 코드를 그대로 넣는다)
 const BUCKET = 'live-guide';
+const DRAFT_ID = '00000000-drafts'; // 제품 초안 보관용 행 (회차 목록에는 안 보임)
 
 function todayId() { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`; }
 function collectPaths(obj, out = new Set()) {
@@ -30,9 +31,9 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   let drafts = null; // 상세페이지 학습 초안 (비공개 보관함 drafts/products.json)
   async function loadDrafts() {
     if (drafts) return drafts;
-    const { data, error } = await s.storage.from(BUCKET).download('drafts/products.json');
-    if (error) throw new Error('초안 파일을 불러오지 못했어요');
-    drafts = JSON.parse(await data.text()).items || {};
+    const { data, error } = await s.from('live_guides').select('data').eq('id', DRAFT_ID).maybeSingle();
+    if (error || !data) throw new Error('초안 파일을 불러오지 못했어요');
+    drafts = data.data.items || {};
     return drafts;
   }
   async function draftFor(name) {
@@ -46,7 +47,7 @@ export async function initLiveGuide({ s, email, isAdmin }) {
     if (!allData) { const { data, error } = await s.from('live_guides').select('id,label,data').order('id', { ascending: false }); if (error) throw error; allData = data || []; }
     const norm = (n) => String(n || '').replace(/\s/g, '');
     let past = null, from = '';
-    for (const g of allData) { if (g.id === current.id) continue; const hit = ((g.data && g.data.products) || []).find((pp) => norm(pp.name) === norm(c.name)); if (hit) { past = JSON.parse(JSON.stringify(hit)); from = g.label; break; } }
+    for (const g of allData) { if (g.id === current.id || String(g.id).startsWith('00000000')) continue; const hit = ((g.data && g.data.products) || []).find((pp) => norm(pp.name) === norm(c.name)); if (hit) { past = JSON.parse(JSON.stringify(hit)); from = g.label; break; } }
     let np;
     if (past) np = Object.assign(past, { name: c.name, color: past.color || c.color });
     else {
@@ -66,7 +67,7 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   async function listLives() {
     const { data, error } = await s.from('live_guides').select('id,label,updated_at').order('id', { ascending: false });
     if (error) throw error;
-    lives = data || [];
+    lives = (data || []).filter((l) => !String(l.id).startsWith('00000000'));
   }
   async function sign(paths) {
     const need = [...paths].filter((p) => !urls.has(p));
