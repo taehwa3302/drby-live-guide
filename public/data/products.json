@@ -1,5 +1,5 @@
 {
-"updated": "2026-10-14",
+"updated": "2026-11-09",
 "items": [
 {
 "slug": "dog-breath",
@@ -31,7 +31,7 @@
 "sub": "면역·상기도 영양제",
 "species": "강아지",
 "color": "#3C7F5E",
-"photo": "lg:lives/_products/p12011371105.webp",
+"photo": "lg:lives/_products/p12011371105_v1109.webp",
 "prices": [
 {
 "opt": "1개",
@@ -103,7 +103,7 @@
 "sub": "관절 영양제",
 "species": "강아지",
 "color": "#5B3F8F",
-"photo": "lg:lives/_products/p4199340636.webp",
+"photo": "lg:lives/_products/p4199340636_v1109.webp",
 "prices": [
 {
 "opt": "1개",
@@ -247,7 +247,7 @@
 "sub": "눈물 영양제",
 "species": "강아지",
 "color": "#4E93B3",
-"photo": "lg:lives/_products/p4748546741.webp",
+"photo": "lg:lives/_products/p4748546741_v1109.webp",
 "prices": [
 {
 "opt": "1개",
@@ -343,7 +343,7 @@
 "sub": "피부 영양제",
 "species": "강아지",
 "color": "#D9A400",
-"photo": "lg:lives/_products/p6102894234.webp",
+"photo": "lg:lives/_products/p6102894234_v1109.webp",
 "prices": [
 {
 "opt": "1개",
@@ -391,7 +391,7 @@
 "sub": "장 유산균",
 "species": "강아지",
 "color": "#2E8DA3",
-"photo": "lg:lives/_products/p4915755875.webp",
+"photo": "lg:lives/_products/p4915755875_v1109.webp",
 "prices": [
 {
 "opt": "1개",
@@ -552,7 +552,7 @@
 "sub": "구강 간식",
 "species": "강아지",
 "color": "#3C7F5E",
-"photo": "lg:lives/_products/p8350457258.webp",
+"photo": "lg:lives/_products/p8350457258_v1109.webp",
 "prices": [
 {
 "opt": "1개",
@@ -1136,6 +1136,30 @@
 "regular": 83400,
 "live": null,
 "link": "https://brand.naver.com/doctorby/products/13685479396"
+}
+]
+},
+{
+"slug": "cat-hj-care",
+"name": "HJ케어",
+"sub": "고양이 관절 영양제",
+"species": "고양이",
+"color": "#5B3F8F",
+"photo": "lg:lives/_products/p13838233428_v1109.webp",
+"prices": [
+{
+"opt": "1개",
+"list": 40000,
+"regular": 29800,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13838233428"
+},
+{
+"opt": "3개 세트",
+"list": 120000,
+"regular": 83400,
+"live": null,
+"link": "https://brand.naver.com/doctorby/products/13838236138"
 }
 ]
 }
