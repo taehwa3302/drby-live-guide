@@ -12,3 +12,5 @@ collect.js
 build.js
 node_modules/
 .vercel/
+
+tools/out/

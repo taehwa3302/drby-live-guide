@@ -27,13 +27,33 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   let catalog = [];
   try { const cr = await fetch('/data/products.json', { cache: 'no-store' }); if (cr.ok) catalog = (await cr.json()).items || []; } catch (e) {}
   let allData = null; // 지난 회차 내용 (제품 선택 때 한 번만 불러옴)
+  let drafts = null; // 상세페이지 학습 초안 (비공개 보관함 drafts/products.json)
+  async function loadDrafts() {
+    if (drafts) return drafts;
+    const { data, error } = await s.storage.from(BUCKET).download('drafts/products.json');
+    if (error) throw new Error('초안 파일을 불러오지 못했어요');
+    drafts = JSON.parse(await data.text()).items || {};
+    return drafts;
+  }
+  async function draftFor(name) {
+    const norm = (n) => String(n || '').replace(/\s/g, '');
+    const c = catalog.find((x) => norm(x.name) === norm(name)); if (!c) return null;
+    const d = (await loadDrafts())[c.slug]; if (!d) return null;
+    return JSON.parse(JSON.stringify(d));
+  }
   async function pickProduct(slug, D) {
     const c = catalog.find((x) => x.slug === slug); if (!c) return null;
     if (!allData) { const { data, error } = await s.from('live_guides').select('id,label,data').order('id', { ascending: false }); if (error) throw error; allData = data || []; }
     const norm = (n) => String(n || '').replace(/\s/g, '');
     let past = null, from = '';
     for (const g of allData) { if (g.id === current.id) continue; const hit = ((g.data && g.data.products) || []).find((pp) => norm(pp.name) === norm(c.name)); if (hit) { past = JSON.parse(JSON.stringify(hit)); from = g.label; break; } }
-    const np = past ? Object.assign(past, { name: c.name, color: past.color || c.color }) : { name: c.name, tag: '', summary: '', sections: [{ label: '방송 핵심 포인트', lines: [''] }, { label: '소구점', lines: ['<위협소구>', ''] }, { label: '원료정보', lines: [''] }, { label: '제품정보', lines: [''] }, { label: '실제 리뷰글', lines: [''] }], banners: [] };
+    let np;
+    if (past) np = Object.assign(past, { name: c.name, color: past.color || c.color });
+    else {
+      let d = null; try { d = await draftFor(c.name); } catch (e) {}
+      np = d ? { name: c.name, tag: '', summary: d.summary, sections: d.sections, banners: [] } : { name: c.name, tag: '', summary: '', sections: [{ label: '방송 핵심 포인트', lines: [''] }, { label: '소구점', lines: ['<위협소구>', ''] }, { label: '원료정보', lines: [''] }, { label: '제품정보', lines: [''] }, { label: '실제 리뷰글', lines: [''] }], banners: [] };
+      if (d) from = '방송 이력 없음 → 상세페이지 학습 초안';
+    }
     np.sub = np.sub || c.sub; np.photo = c.photo; np.color = np.color || c.color;
     np.prices = c.prices.map((x) => ({ ...x }));
     if (from) np._from = from;
@@ -101,7 +121,7 @@ export async function initLiveGuide({ s, email, isAdmin }) {
         try { await saveNow(d); } catch (e) { d.updated = prevUpdated; throw e; }
       },
       onExport: (d) => exportVendor(d, id),
-      catalog, pickProduct,
+      catalog, pickProduct, draftFor,
       onDelete: async (did) => {
         const { data: gone, error: de } = await s.from('live_guides').delete().eq('id', did).select('id');
         if (de || !gone || !gone.length) { alert('삭제하지 못했어요' + (de ? ': ' + de.message : ' (권한을 확인해 주세요)')); return; }

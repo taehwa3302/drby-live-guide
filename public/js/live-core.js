@@ -210,7 +210,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     }
     function productEditor(p, idx) {
       const P = `products.${idx}`;
-      let h = HELP + `<div class="ecard"><h3>제품 기본 정보<span class="sp"></span><button class="lg-btn sm line" data-act="up" data-p="${P}">순서 ←</button><button class="lg-btn sm line" data-act="down" data-p="${P}">순서 →</button><button class="lg-btn sm danger" data-act="del" data-p="${P}">이 제품 삭제</button></h3>
+      let h = HELP + `<div class="ecard"><h3>제품 기본 정보<span class="sp"></span><button class="lg-btn sm line" data-act="up" data-p="${P}">순서 ←</button><button class="lg-btn sm line" data-act="down" data-p="${P}">순서 →</button>${opts.draftFor ? `<button class="lg-btn sm emb2" data-act="fillDraft" data-p="${P}">📘 상세페이지 학습 초안 채우기</button>` : ''}<button class="lg-btn sm danger" data-act="del" data-p="${P}">이 제품 삭제</button></h3>
         <div class="row" style="grid-template-columns:150px 1fr;gap:16px"><div><div class="fld"><span>제품 사진</span></div>${imgList(P + '.photo', p.photo, true)}</div>
         <div><div class="row c4">${fIn(P + '.name', '제품명', p.name)}${fIn(P + '.sub', '한 줄 설명', p.sub)}${fIn(P + '.tag', '뱃지 (BEST·신제품 등)', p.tag)}${fIn(P + '.color', '대표 색', p.color, 'color')}</div>
         ${fTa(P + '.summary', '핵심 요약 (맨 위 회색 상자)', p.summary)}</div></div></div>`;
@@ -377,6 +377,19 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function act(btn) {
       const a = btn.dataset.act, path = btn.dataset.p;
       if (a === 'newLive') return opts.onNew && opts.onNew();
+      if (a === 'fillDraft') {
+        const [o, k] = resolve(path); const p = o[k];
+        const filled = (p.sections || []).some((s) => (s.lines || []).filter((l) => String(l).trim()).length > 1);
+        if (filled && !confirm(`${p.name}에 이미 내용이 있어요. 상세페이지 학습 초안으로 항목 내용을 바꿀까요? (배너·가격·사진은 그대로, 저장 전까지는 되돌릴 수 있어요)`)) return;
+        status('초안 불러오는 중...');
+        Promise.resolve(opts.draftFor(p.name)).then((d) => {
+          if (!d) { status('이 제품은 학습 초안이 없어요 (제품 선택 목록 이름과 같아야 해요)'); return; }
+          p.sections = d.sections; if (!p.summary || filled) p.summary = d.summary;
+          setDirty(true); const y = scrollY; render(); window.scrollTo({ top: y });
+          status(`${p.name} 초안을 채웠어요 · 확인 후 저장해 주세요`);
+        }).catch((e) => status('⚠ 초안을 불러오지 못했어요: ' + (e && e.message ? e.message : e)));
+        return;
+      }
       if (a === 'delLive') {
         const lb = (lives.find((l) => l.id === opts.currentId) || {}).label || opts.currentId;
         R('mdesc').textContent = `[${lb}] 회차 전체가 삭제돼요. 삭제한 내용은 기록으로 남아서 나중에 되살릴 수 있어요.`;
@@ -438,7 +451,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
           if (!np) { status('제품을 불러오지 못했어요'); el.disabled = false; return; }
           np.key = 'p' + Date.now().toString(36);
           D.products.push(np); setDirty(true); CUR = 'overview'; render();
-          status(`${np.name} 추가했어요${np._from ? ` (${np._from} 회차 가이드 내용 불러옴)` : ''} · 저장을 눌러야 반영돼요`); delete np._from;
+          status(`${np.name} 추가했어요${np._from ? (/초안/.test(np._from) ? ` (${np._from})` : ` (${np._from} 회차 가이드 내용 불러옴)`) : ''} · 저장을 눌러야 반영돼요`); delete np._from;
         }).catch((e) => { status('⚠ 제품을 불러오지 못했어요: ' + (e && e.message ? e.message : e)); el.disabled = false; });
       }
       else if (el.dataset.r === 'livesel' && el.value && el.value !== opts.currentId) { if (DIRTY && !confirm('저장 안 된 수정이 있어요. 저장하지 않고 다른 회차로 갈까요?')) { el.value = ''; return; } opts.onSwitch && opts.onSwitch(el.value); } }, SIG);
