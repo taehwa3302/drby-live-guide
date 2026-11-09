@@ -39,8 +39,15 @@ export async function initLiveGuide({ s, email, isAdmin }) {
   async function draftFor(name) {
     const norm = (n) => String(n || '').replace(/\s/g, '');
     const c = catalog.find((x) => norm(x.name) === norm(name)); if (!c) return null;
-    const d = (await loadDrafts())[c.slug]; if (!d) return null;
-    return JSON.parse(JSON.stringify(d));
+    const d0 = (await loadDrafts())[c.slug]; if (!d0) return null;
+    const d = JSON.parse(JSON.stringify(d0));
+    // 계절소구: 이 회차 날짜의 달로 계절을 골라 넣는다 (봄 3~5 / 여름 6~8 / 가을 9~10 / 겨울 11~2)
+    const mm = Number((String((current && current.id) || '').match(/^\d{4}(\d{2})/) || [])[1]) || (new Date().getMonth() + 1);
+    const key = mm >= 3 && mm <= 5 ? 'spring' : mm >= 6 && mm <= 8 ? 'summer' : mm >= 9 && mm <= 10 ? 'fall' : 'winter';
+    const lines = ((d.seasons || {})[key] || []).map((x, i) => (i === 0 ? '[초안 확인] ' : '') + '· ' + x);
+    (d.sections || []).forEach((sec) => { const i = (sec.lines || []).indexOf('@@SEASON@@'); if (i >= 0) { if (lines.length) sec.lines.splice(i, 1, ...lines); else sec.lines.splice(i - 1, 2); } });
+    delete d.seasons; delete d.season_group;
+    return d;
   }
   async function pickProduct(slug, D) {
     const c = catalog.find((x) => x.slug === slug); if (!c) return null;
