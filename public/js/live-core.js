@@ -70,6 +70,7 @@ ${lives.length ? `<div class="lg-wrap"><div class="lg-lives" data-r="lives"></di
 ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
   <button class="lg-btn blue" data-r="mode">✏️ 편집하기</button>
   ${opts.onSave ? '<button class="lg-btn line" data-r="save">💾 저장</button>' : ''}
+  ${opts.onSeason ? '<button class="lg-btn line" data-act="season" title="이 회차 날짜 기준으로 계절 문구를 맞춰요">🍂 계절 문구 맞추기</button>' : ''}
   ${opts.onExport ? '<button class="lg-btn" data-r="export">업체 전달용 파일 받기</button>' : ''}
   ${opts.onDelete ? '<button class="lg-btn danger" data-act="delLive">🗑 이 회차 삭제</button>' : ''}
   <span class="lg-st" data-r="status"></span></div>
@@ -377,6 +378,13 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     function act(btn) {
       const a = btn.dataset.act, path = btn.dataset.p;
       if (a === 'newLive') return opts.onNew && opts.onNew();
+      if (a === 'season') {
+        if (!confirm(`이 회차 날짜(${D.date || ''}) 기준으로 각 제품의 <계절소구>를 그 계절 문구로 바꾸고, 다른 계절·다른 달 표현이 남은 곳에 [계절 확인] 표시를 붙일까요?\n(배너·가격·사진은 그대로, 저장 전까지는 새로고침으로 되돌릴 수 있어요)`)) return;
+        status('계절 문구 맞추는 중...');
+        Promise.resolve(opts.onSeason(D)).then((msg) => { setDirty(true); const y = scrollY; render(); window.scrollTo({ top: y }); status('계절 문구를 맞췄어요 · 주황 표시 확인 후 저장해 주세요'); alert(msg); })
+          .catch((e) => status('⚠ 계절 문구를 맞추지 못했어요: ' + (e && e.message ? e.message : e)));
+        return;
+      }
       if (a === 'fillDraft') {
         const [o, k] = resolve(path); const p = o[k];
         const filled = (p.sections || []).some((s) => (s.lines || []).filter((l) => String(l).trim()).length > 1);

@@ -36,6 +36,48 @@ export async function initLiveGuide({ s, email, isAdmin }) {
     drafts = data.data.items || {};
     return drafts;
   }
+  // ---------- 계절 ----------
+  // 달 → 계절 키(초안 계절 문구 묶음)와 이름. 봄 3~5 / 여름 6~8 / 가을 9~11 / 겨울 12~2
+  const SEASON_KEY = (mm) => (mm >= 3 && mm <= 5 ? 'spring' : mm >= 6 && mm <= 8 ? 'summer' : mm >= 9 && mm <= 11 ? 'fall' : 'winter');
+  const SEASON_NAME = ['', '한겨울', '한겨울', '초봄', '봄', '늦봄', '초여름', '한여름', '한여름', '초가을', '가을', '늦가을', '초겨울'];
+  const SEASON_WORDS = { spring: /봄|벚꽃|꽃가루|황사/, summer: /여름|무더위|폭염|장마|휴가철|물놀이|에어컨|냉방|열대야/, fall: /가을|단풍|낙엽|추석|할로윈|핼러윈/, winter: /겨울|난방|크리스마스|연말|성탄/ };
+  const monthOf = (id, D) => Number((String(id || '').match(/^\d{4}(\d{2})/) || [])[1]) || Number((String((D && D.date) || '').match(/\d{4}\D+(\d{1,2})/) || [])[1]) || (new Date().getMonth() + 1);
+  const normName = (n) => String(n || '').replace(/\s/g, '');
+  const HAS_MARK = /\[[^\]\n]{1,12} 확인\]/;
+  // 회차 날짜에 맞춰 각 제품의 <계절소구>를 바꾸고, 다른 계절·다른 달 표현이 남은 곳에 [계절 확인] 표시를 붙인다
+  async function applySeason(D, id) {
+    const mm = monthOf(id, D), key = SEASON_KEY(mm), label = SEASON_NAME[mm];
+    const dr = await loadDrafts();
+    const replaced = [], noDraft = [];
+    let flagged = 0;
+    const other = Object.entries(SEASON_WORDS).filter(([k]) => k !== key).map(([, re]) => re);
+    const isOff = (t) => { const str = String(t || ''); if (!str.trim() || HAS_MARK.test(str)) return false; if (other.some((re) => re.test(str))) return true; const ms = [...str.matchAll(/(?:^|[^\d])(\d{1,2})월/g)].map((m) => +m[1]).filter((x) => x >= 1 && x <= 12); return ms.some((x) => x !== mm); };
+    const flag = (o, k) => { if (isOff(o[k])) { o[k] = '[계절 확인] ' + o[k]; flagged++; } };
+    for (const p of D.products || []) {
+      const c = catalog.find((x) => normName(x.name) === normName(p.name));
+      const sea = c && dr[c.slug] && dr[c.slug].seasons && dr[c.slug].seasons[key];
+      let keep = null;
+      const sec = (p.sections || []).find((x) => /소구점/.test(x.label) && !/추가/.test(x.label)) || (p.sections || []).find((x) => /소구/.test(x.label));
+      if (sea && sea.length && sec) {
+        const L = sec.lines || (sec.lines = []);
+        const block = [`<계절소구 · ${label}>`, ...sea.map((x, i) => (i === 0 ? '[계절 확인] ' : '') + '· ' + x)];
+        const h = L.findIndex((l) => /^\s*<\s*계절\s*소구/.test(String(l)));
+        if (h >= 0) { let e = h + 1; while (e < L.length && !/^\s*</.test(String(L[e]))) e++; L.splice(h, e - h, ...block); keep = [h, h + block.length]; }
+        else { const i2 = L.findIndex((l, i) => i > 0 && /^\s*</.test(String(l))); const at = i2 > 0 ? i2 : L.length; L.splice(at, 0, ...block); keep = [at, at + block.length]; }
+        replaced.push(p.name);
+      } else if (!sea) noDraft.push(p.name);
+      flag(p, 'summary');
+      for (const s2 of p.sections || []) (s2.lines || []).forEach((l, i) => { if (s2 === sec && keep && i >= keep[0] && i < keep[1]) return; flag(s2.lines, i); });
+      for (const b of p.banners || []) { flag(b, 'title'); flag(b, 'detail'); }
+    }
+    for (const b of D.common_banners || []) { flag(b, 'title'); flag(b, 'detail'); }
+    (D.notice || []).forEach((l, i) => flag(D.notice, i));
+    for (const r of D.top_rows || []) flag(r, 'text');
+    for (const e of D.events || []) flag(e, 'text');
+    for (const it of (D.pip && D.pip.items) || []) flag(it, 'text');
+    return { mm, label, replaced, noDraft, flagged };
+  }
+  const seasonReport = (r) => `${r.mm}월(${r.label}) 기준으로 계절 문구를 맞췄어요.\n· <계절소구> 바꾼 제품: ${r.replaced.join(', ') || '없음'}${r.noDraft.length ? `\n· 학습 초안이 없어 못 바꾼 제품: ${r.noDraft.join(', ')}` : ''}\n· 다른 계절·다른 달 표현이 남아 [계절 확인] 표시를 붙인 곳: ${r.flagged}곳 (주황 표시)\n확인 후 표시를 지우고 저장해 주세요.`;
   async function draftFor(name) {
     const norm = (n) => String(n || '').replace(/\s/g, '');
     const c = catalog.find((x) => norm(x.name) === norm(name)); if (!c) return null;
@@ -43,7 +85,7 @@ export async function initLiveGuide({ s, email, isAdmin }) {
     const d = JSON.parse(JSON.stringify(d0));
     // 계절소구: 이 회차 날짜의 달로 계절을 골라 넣는다 (봄 3~5 / 여름 6~8 / 가을 9~10 / 겨울 11~2)
     const mm = Number((String((current && current.id) || '').match(/^\d{4}(\d{2})/) || [])[1]) || (new Date().getMonth() + 1);
-    const key = mm >= 3 && mm <= 5 ? 'spring' : mm >= 6 && mm <= 8 ? 'summer' : mm >= 9 && mm <= 10 ? 'fall' : 'winter';
+    const key = SEASON_KEY(mm);
     const lines = ((d.seasons || {})[key] || []).map((x, i) => (i === 0 ? '[초안 확인] ' : '') + '· ' + x);
     (d.sections || []).forEach((sec) => { const i = (sec.lines || []).indexOf('@@SEASON@@'); if (i >= 0) { if (lines.length) sec.lines.splice(i, 1, ...lines); else sec.lines.splice(i - 1, 2); } });
     delete d.seasons; delete d.season_group;
@@ -130,6 +172,7 @@ export async function initLiveGuide({ s, email, isAdmin }) {
       },
       onExport: (d) => exportVendor(d, id),
       catalog, pickProduct, draftFor,
+      onSeason: async (d) => seasonReport(await applySeason(d, id)),
       onDelete: async (did) => {
         const { data: gone, error: de } = await s.from('live_guides').delete().eq('id', did).select('id');
         if (de || !gone || !gone.length) { alert('삭제하지 못했어요' + (de ? ': ' + de.message : ' (권한을 확인해 주세요)')); return; }
@@ -154,9 +197,12 @@ export async function initLiveGuide({ s, email, isAdmin }) {
     const base = copy ? JSON.parse(JSON.stringify(current.data)) : { title: '닥터바이 라이브 가이드', products: [], events: [], top_rows: [], notice: [], brand: [], common_banners: [], pop: { title: '', images: [] } };
     Object.assign(base, { date: `${y}년 ${mo}월 ${d}일 (${wd})`, updated: new Date().toLocaleDateString('ko-KR').replace(/\s/g, '').replace(/\.$/, ''), live_url: copy ? '' : '' });
     const label = `${y.slice(2)}.${String(mo).padStart(2, '0')}.${String(d).padStart(2, '0')} (${wd})`;
+    let rep = '';
+    if (copy) { try { rep = seasonReport(await applySeason(base, id)); } catch (e) { rep = '계절 문구는 자동으로 맞추지 못했어요: ' + (e && e.message ? e.message : e); } }
     const { error } = await s.from('live_guides').insert({ id, label, data: base });
     if (error) { alert('회차를 만들지 못했어요: ' + error.message); return; }
-    await listLives(); open(id);
+    await listLives(); await open(id);
+    if (rep) setTimeout(() => alert(rep), 300);
   }
   async function exportVendor(d, id) {
     const [css, core] = await Promise.all([fetch('/css/live-guide.css').then((r) => r.text()), fetch('/js/live-core.js').then((r) => r.text())]);
