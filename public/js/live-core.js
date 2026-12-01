@@ -54,6 +54,9 @@
     const D = normalize(opts.data);
     RULE = D.price_rule;
     const IMG = (s) => (s ? (opts.img ? opts.img(s) : s) : '');
+    // 영상(mp4 등)도 이미지 칸에 같이 넣을 수 있다
+    const isVid = (s) => /^data:video\//.test(String(s || '')) || /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(String(s || ''));
+    const MEDIA = (s, lazy = true) => isVid(s) ? `<video src="${esc(IMG(s))}" controls muted loop playsinline preload="metadata"></video>` : `<img ${lazy ? 'loading="lazy" ' : ''}src="${esc(IMG(s))}" alt="">`;
     let EDIT = false, CUR = 'overview', DIRTY = false;
     const $ = (sel) => root.querySelector(sel);
 
@@ -114,7 +117,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     }
     const photo = (src) => src ? `<img src="${esc(IMG(src))}" alt="">` : '<div class="ph0">사진 없음</div>';
     function bannerCard(b) {
-      const im = (b.images && b.images.length) ? `<div class="imgs">${b.images.map((s) => `<img loading="lazy" src="${esc(IMG(s))}" alt="">`).join('')}</div>` : `<div class="noimg">${esc(b.note || '시안 준비 중').replace(/\n/g, '<br>')}</div>`;
+      const im = (b.images && b.images.length) ? `<div class="imgs">${b.images.map((s) => MEDIA(s)).join('')}</div>` : `<div class="noimg">${esc(b.note || '시안 준비 중').replace(/\n/g, '<br>')}</div>`;
       return `<div class="bc">${im}<div class="bd"><div class="ty">${esc(b.type || '')}${b.group ? ' · ' + esc(b.group) : ''}</div><div class="tt">${withChk(b.title)}</div><div class="dt">${withChk(b.detail)}</div>${b.images && b.images.length && b.note ? `<div class="muted" style="margin-top:6px">${esc(b.note)}</div>` : ''}</div></div>`;
     }
 
@@ -190,7 +193,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
           <div class="piph"><span class="pipn">PIP ${i + 1}</span>${x.product ? `<span class="pipp">${esc(x.product)}</span>` : ''}</div>
           <div class="pipt">${withChk(x.text || '')}</div>${x.sub ? `<div class="pips">${withChk(x.sub)}</div>` : ''}
           ${x.note ? `<div class="pipm">${withChk(x.note)}</div>` : ''}
-          ${x.images && x.images.length ? `<div class="pipimgs">${x.images.map((s) => `<img loading="lazy" src="${esc(IMG(s))}" alt="">`).join('')}</div>` : ''}</div>`).join('')}</div>` : '<div class="card muted">등록된 PIP가 없어요.</div>'}`;
+          ${x.images && x.images.length ? `<div class="pipimgs">${x.images.map((s) => MEDIA(s)).join('')}</div>` : ''}</div>`).join('')}</div>` : '<div class="card muted">등록된 PIP가 없어요.</div>'}`;
     }
     function bannerView() {
       return pipView() + `<h2 class="sec">공통 배너 · 오프닝</h2>${D.common_banners.length ? `<div class="bn">${D.common_banners.map(bannerCard).join('')}</div>` : '<div class="card muted">등록된 공통 배너가 없어요.</div>'}
@@ -201,7 +204,7 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
     const fIn = (p, label, val, type = 'text') => `<label class="fld"><span>${label}</span><input type="${type === 'num' ? 'number' : (type === 'color' ? 'color' : 'text')}" data-p="${p}" data-t="${type}" value="${esc(val ?? '')}"></label>`;
     const fTa = (p, label, val, kind = 'text', hint = '') => { const v = kind === 'lines' ? (val || []).join('\n') : kind === 'kw' ? (val || []).map((x) => x[0] + ' | ' + (x[1] ?? '')).join('\n') : (val || ''); const rows = Math.min(24, Math.max(2, String(v).split('\n').length + 1)); return `<label class="fld"><span>${label}</span><textarea rows="${rows}" data-p="${p}" data-t="${kind}">${esc(v)}</textarea></label>${hint ? `<div class="edhint">${hint}</div>` : ''}`; };
     const ctl = (p) => `<button class="lg-btn sm line" data-act="up" data-p="${p}" title="위로">↑</button><button class="lg-btn sm line" data-act="down" data-p="${p}" title="아래로">↓</button><button class="lg-btn sm danger" data-act="del" data-p="${p}">삭제</button>`;
-    const imgList = (p, arr, single = false) => `<div class="thumbs" data-dropp="${p}" data-single="${single ? 1 : 0}">${(single ? (arr ? [arr] : []) : (arr || [])).map((s, i) => `<div class="th"><img src="${esc(IMG(s))}" alt=""><div class="x">${single ? '' : `<button data-act="up" data-p="${p}.${i}" title="앞으로">←</button><button data-act="down" data-p="${p}.${i}" title="뒤로">→</button>`}<button data-act="${single ? 'clear' : 'del'}" data-p="${single ? p : p + '.' + i}" title="삭제">✕</button></div></div>`).join('')}<label class="up">＋ 이미지<br>${single ? '교체' : '추가'}<input type="file" accept="image/*" ${single ? '' : 'multiple'} data-up="${p}" data-single="${single ? 1 : 0}"></label></div>`;
+    const imgList = (p, arr, single = false) => `<div class="thumbs" data-dropp="${p}" data-single="${single ? 1 : 0}">${(single ? (arr ? [arr] : []) : (arr || [])).map((s, i) => `<div class="th">${MEDIA(s, false)}<div class="x">${single ? '' : `<button data-act="up" data-p="${p}.${i}" title="앞으로">←</button><button data-act="down" data-p="${p}.${i}" title="뒤로">→</button>`}<button data-act="${single ? 'clear' : 'del'}" data-p="${single ? p : p + '.' + i}" title="삭제">✕</button></div></div>`).join('')}<label class="up">＋ 이미지·영상<br>${single ? '교체' : '추가'}<input type="file" accept="${single ? 'image/*' : 'image/*,video/mp4,video/webm,video/quicktime'}" ${single ? '' : 'multiple'} data-up="${p}" data-single="${single ? 1 : 0}"></label></div>`;
     const HELP = `<div class="help"><b>편집 방법</b> · 글 상자 한 줄 = 화면 한 줄. 줄 맨 앞 기호로 모양이 정해져요: <code>&lt;제목&gt;</code> 소제목 · <code>•</code> 굵은 항목 · <code>-</code> 점 항목 · <code>·</code> 들여쓴 항목 · <code>:</code> 설명 · <code>/==</code> 강조 상자 · <code>※</code> 작은 메모 · <code>[확인 필요]</code> 주황 표시(업체 파일에선 숨김) · <b>굵게·형광펜:</b> 글 상자에서 글자를 드래그하면 바로 옆에 <b>B 굵게 / 🖍 형광펜 / ✕ 지우기</b> 버튼이 떠요 (업체 파일에도 보여요).<br>이미지는 ＋ 칸을 누르거나 끌어다 놓으면 돼요. 다 고친 뒤 <b>💾 저장</b>을 눌러야 팀원 화면에도 반영돼요.</div>`;
     function bannerEditor(p, b, i, withGroup = false) {
       return `<div class="ecard"><h3>배너 ${i + 1}<span class="sp"></span>${ctl(p + '.' + i)}</h3>
@@ -422,11 +425,12 @@ ${opts.readonly ? '' : `<div class="lg-wrap"><div class="lg-toolbar">
       });
     }
     async function upload(path, files, single) {
-      const list = [...files].filter((f) => f.type.startsWith('image/')); if (!list.length) return;
-      status('이미지 올리는 중...');
+      const list = [...files].filter((f) => f.type.startsWith('image/') || (!single && f.type.startsWith('video/'))); if (!list.length) return;
+      const big = list.find((f) => f.type.startsWith('video/') && f.size > 50 * 1024 * 1024); if (big) { status(`⚠ 영상은 50MB까지 올릴 수 있어요 (${big.name})`); return; }
+      status(list.some((f) => f.type.startsWith('video/')) ? '영상 올리는 중... (크기에 따라 시간이 걸려요)' : '이미지 올리는 중...');
       try {
         const up = opts.upload || ((f, w) => shrinkDataURL(f, w));
-        const imgs = []; for (const f of list) imgs.push(await up(f, single ? 900 : 1200, shrinkDataURL));
+        const imgs = []; for (const f of list) imgs.push(f.type.startsWith('video/') ? (opts.uploadVideo ? await opts.uploadVideo(f) : await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); })) : await up(f, single ? 900 : 1200, shrinkDataURL));
         const [o, k] = resolve(path);
         if (single) o[k] = imgs[0]; else o[k].push(...imgs);
         setDirty(true); const y = scrollY; render(); window.scrollTo({ top: y });
