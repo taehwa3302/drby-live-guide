@@ -1,11 +1,13 @@
 """drby-products 스킬 제품 문서 → 라이브 가이드 제품 초안(drafts.json)
 제품 선택 목록에서 지난 방송 이력이 없는 제품을 고르면 이 초안이 채워진다.
-사용: python tools/build_drafts.py  (출력: tools/out/drafts.json → Supabase 비공개 버킷 live-guide/drafts/products.json 에 업로드)
+사용: python tools/build_drafts.py  (출력: tools/out/drafts.json → live_guides 표의 숨김 행 id=00000000-drafts 의 data 로 올린다)
 스킬 문서를 갱신하면 다시 실행해서 올린다."""
 from pathlib import Path
 import json, re
 
-SKILL = Path(r'C:\Users\anbio\.aside\u\0\skills\user\drby-products\products')
+import os
+# drby-products 스킬의 products 폴더. 다른 위치면 환경변수 DRBY_PRODUCTS_DIR 로 지정
+SKILL = Path(os.environ.get('DRBY_PRODUCTS_DIR') or (Path.home() / '.aside' / 'u' / '0' / 'skills' / 'user' / 'drby-products' / 'products'))
 CATALOG = Path(__file__).resolve().parent.parent / 'public' / 'data' / 'products.json'
 OUT = Path(__file__).resolve().parent / 'out' / 'drafts.json'
 MARK = '[초안 확인] '
